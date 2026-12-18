@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Turn (vanilla, patched) COMMANDS.PAK pairs into the installer's patch files.
 
-    make_patches.py OUT_DIR LEVEL=VANILLA_PAK:PATCHED_PAK [...]
+    make_patches.py OUT_DIR LEVEL VANILLA_PAK PATCHED_PAK [LEVEL VANILLA_PAK PATCHED_PAK ...]
 
 Writes OUT_DIR/manifest.tsv, OUT_DIR/<LEVEL>.edits (offset, original bytes, new bytes; inside the
 original file) and OUT_DIR/<LEVEL>.tail (bytes appended after the original end of file, if any).
@@ -23,11 +23,12 @@ def runs(a, b):
             i += 1
 
 def main():
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    out, rest = sys.argv[1], sys.argv[2:]
+    if not rest or len(rest) % 3: sys.exit(__doc__)
+    os.makedirs(out, exist_ok=True)
     rows = []
-    for arg in sys.argv[2:]:
-        level, pair = arg.split('=', 1)
-        vp, pp = pair.split(':', 1)
+    for i in range(0, len(rest), 3):
+        level, vp, pp = rest[i:i+3]
         v, p = open(vp, 'rb').read(), open(pp, 'rb').read()
         assert len(p) >= len(v), level
         edits = list(runs(v, p[:len(v)]))

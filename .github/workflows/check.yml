@@ -8,7 +8,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Shell scripts (syntax + ShellCheck)
         run: |
           bash -n install.sh build.sh tools/selftest.sh
@@ -34,7 +34,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: install.ps1 end-to-end on Windows PowerShell 5.1 (fake game)
         shell: powershell
         run: ./tools/selftest.ps1 -Shell powershell

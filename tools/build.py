@@ -68,7 +68,7 @@ def main():
             else:
                 run(os.path.join(TOOLS, 'hyperactive.py'), level, van, out)
             print(f'{level}: {run(os.path.join(TOOLS, "validate.py"), van, out).strip()}')
-            pairs.append(f'{level}={van}:{out}')
+            pairs += [level, van, out]
         print(run(os.path.join(TOOLS, 'make_patches.py'), a.out, *pairs), end='')
         new = manifest(os.path.join(a.out, 'manifest.tsv'))
         print('patches unchanged' if new == rows else f'patches written to {a.out}')

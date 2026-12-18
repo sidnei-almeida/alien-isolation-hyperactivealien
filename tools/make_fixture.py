@@ -25,7 +25,7 @@ def main():
         p += bytes(rnd.getrandbits(8) for _ in range(tail))
         vp, pp = os.path.join(t, 'van', level), os.path.join(t, 'pat', level)
         open(vp, 'wb').write(v); open(pp, 'wb').write(p)
-        args.append(f'{level}={vp}:{pp}')
+        args += [level, vp, pp]
     subprocess.run([sys.executable, '-I', os.path.join(TOOLS, 'make_patches.py'), os.path.join(t, 'kit', 'patches'), *args],
                    check=True, stdout=subprocess.DEVNULL)
     for f in ('install.sh', 'install.ps1'): shutil.copy(os.path.join(ROOT, f), os.path.join(t, 'kit', f))
