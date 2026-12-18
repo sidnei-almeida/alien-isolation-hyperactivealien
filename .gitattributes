@@ -1,0 +1,5 @@
+*.tail binary
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.edits text eol=lf
+*.tsv text eol=lf

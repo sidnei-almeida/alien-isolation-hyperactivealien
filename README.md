@@ -1,0 +1,342 @@
+<p align="center">
+  <img src="assets/banner.jpg" alt="HyperActive Alien: an Alien: Isolation mod. Unstoppable, unpredictable, chaotic." width="100%">
+</p>
+
+<h1 align="center">HyperActive Alien</h1>
+
+<p align="center">
+  <b>The Alien stops taking breaks.</b><br>
+  An Alien: Isolation mod that brings the Xenomorph into the stretches of the story where the game quietly lets you walk around safe.
+</p>
+
+<p align="center">
+  <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-e3c86b">
+  <a href="https://github.com/sidnei-almeida/alien-isolation-hyperactivealien/actions/workflows/check.yml"><img alt="Checks" src="https://github.com/sidnei-almeida/alien-isolation-hyperactivealien/actions/workflows/check.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20(Proton)-555">
+  <img alt="Game" src="https://img.shields.io/badge/Alien%3A%20Isolation-Steam-171a21">
+</p>
+
+<p align="center"><a href="README.pt-BR.md">🇧🇷 Leia em português</a></p>
+
+---
+
+Play Alien: Isolation long enough and you learn its rhythm. Some stretches are the Alien's: the hospital, the
+Galleria at night. Then come the errands: restore power at the transit station, walk back to the Marshals,
+wait for a tram. The Alien isn't scripted to be there, so you just walk. Once you know that, the tension is gone.
+
+**HyperActive Alien takes those breaks away.** In six stretches across five missions, the Alien gets into the vents
+when something happens in the story, lets you hear it, and drops out when it senses you or when the game's own
+timer runs out. Before a cutscene or a scene with human survivors it climbs back in and leaves. It's the game's own
+Alien in every way: same AI, same vents, same sounds, same timers. The mod only decides **when** it shows up.
+
+```bash
+# Linux (Steam / Proton)
+curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1 | iex
+```
+
+Both installers find the game on their own (and ask with a folder picker if they can't), check every file by
+SHA-256 before and after, and undo themselves just as cleanly. [More below](#installation).
+
+> **Beta.** Every change is generated and checked by tools. The installers are tested end to end on Windows and
+> Linux, and on a real Steam/Proton install alongside Bay's Overhaul and other mods. The in-game play-through of
+> every stretch is still in progress. If something feels off, please
+> [open an issue](https://github.com/sidnei-almeida/alien-isolation-hyperactivealien/issues). Uninstalling takes
+> seconds.
+
+## Contents
+
+- [Highlights](#highlights)
+- [Where the Alien shows up](#where-the-alien-shows-up)
+- [Design rules](#design-rules)
+- [How it works](#how-it-works)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Playing](#playing)
+- [Uninstall](#uninstall)
+- [Troubleshooting](#troubleshooting)
+- [Compatibility](#compatibility)
+- [Building from source](#building-from-source)
+- [Credits](#credits)
+- [Disclaimer](#disclaimer)
+- [License](#license)
+
+## Highlights
+
+- **No more safe errands.** New Alien stretches in Missions 8, 10, 16 and 17, and a much more active Alien in
+  Mission 7. The quiet parts of the story are the ones it now visits.
+- **Feels like the game.** Each Alien is started by a story event (power coming back, a door opening, the station
+  shaking) and uses the game's own backstage-alien module, the same one its ambient Alien uses. You hear it in the
+  vents with the vanilla spawn sound before anything happens.
+- **Never stuck with you.** Every new Alien has a way out: it leaves before scripted scenes and human NPCs, or
+  when the level ends. Cutscenes and story beats play exactly as designed.
+- **Nothing on screen changes.** No new HUD, text, markers or objectives. A viewer can't tell the game is modded
+  until the Alien drops out of a vent where it never used to.
+- **Plays well with your mods.** It patches five level script files and nothing else. Bay's Overhaul and other AI
+  tuning mods apply to these Aliens too. Files changed by another mod are detected and left alone.
+- **Safe install, clean uninstall.** The data is 22 KB of byte patches, checked by SHA-256 before and after. The
+  uninstall restores the original files byte for byte. Files are edited in place, so mod-manager hardlinks keep
+  working.
+- **Open and reproducible.** The tools that make the patches are in this repository. `./build.sh` rebuilds
+  them from your own game files and gets exactly the published bytes.
+
+## Where the Alien shows up
+
+<p align="center">
+  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Mission 7: the existing Alien is more active. Missions 8, 10, 16 and 17: new Alien stretches." width="100%">
+</p>
+
+| Mission | Where | What happens | When it leaves |
+|---|---|---|---|
+| **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you. If they're already dead, it comes out hunting instead. After the scene it **keeps hunting** instead of going back into the vents. | When the mission's own script says so |
+| **8 · Haven** | San Cristobal transit | Gets into the vents when backup power comes on. Comes out hunting when the whole transit line powers up. | As you head back to the station, before the armed survivors show up |
+| **8 · Haven** | Seegson Galleria | Lurks in the vents for the walk to the Marshal Bureau. | Close to the Marshal Bureau |
+| **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram. Hunts when you reach the transit station. | With the tram ride |
+| **16 · Transmission** | Tech Hub | Lurks in the vents for the whole walk to the comms tower. | When you leave the area |
+| **17 · Desolation** | Spaceflight terminal | Gets into the vents with the first quake as the station falls apart. | When you leave the area |
+
+### Left alone on purpose
+
+| Missions | Why |
+|---|---|
+| 1–3 | Before the Alien's first real appearance. Showing it early would waste the best reveal in the game. |
+| 5 (San Cristobal, before the hospital) | The build-up to the hospital. The Alien already owns the next missions. |
+| 9 (LV-426) | A self-contained sequence somewhere else. |
+| 11–14 (until the nest) | In the story the Alien has just been flushed off the station. Bringing it back early would spoil what you find in the reactor. |
+| 15 (Anesidora) | A ship interior without the vent network the backstage Alien needs. |
+| All the others | The vanilla game already gives the Alien that ground. |
+
+## Design rules
+
+The goal was never "more spawns". It was an Alien that seems to have been there all along. Every spot follows
+the same rules:
+
+1. **Started by the story, not by a timer.** Power comes back, a door opens, the station quakes, and *then* it's in
+   the vents. Cause and effect, the same way the game introduces it.
+2. **Heard before seen.** It always arrives backstage (in the vents) with the game's own spawn sound. You get
+   the warning the game always gives.
+3. **The game's rules decide when it drops in.** If it hears or senses you it comes down. Otherwise the game's own
+   alert timer (200–400 s in both vanilla and Bay's Overhaul) brings it out by itself. Nothing is forced on a
+   schedule.
+4. **Always an exit.** Before scripted scenes and human NPCs it withdraws through the game's own withdraw logic,
+   and nothing survives a level change. It never sits in a cutscene or a story conversation.
+5. **Hidden tuning only.** No change you can see on screen. The UI stays exactly vanilla.
+
+## How it works
+
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="Story moment, then lurk in the vents, drop in, hunt, and leave before scripted scenes or at the end of the level" width="100%">
+</p>
+
+Alien: Isolation runs its level logic from a node graph stored in
+`DATA/ENV/PRODUCTION/<LEVEL>/WORLD/COMMANDS.PAK`: composites (story missions, ambient scripts, archetypes) made of
+entities wired together by links. The game already ships a complete "backstage Alien" archetype,
+`ARCHETYPES\GAMEPLAY\BACKSTAGEPLAYERDETECTION`. It spawns the Xenomorph in the vents, runs player detection and
+applies the BACKSTAGEALERT or BACKSTAGEHOLD AI configs. It also handles withdraw, despawn and the spawn sound.
+
+HyperActive Alien uses it in two ways:
+
+- **New Aliens (Missions 8, 10, 16, 17).** One instance of that archetype is added to the story mission's
+  composite, at a spawn point the level's own ambient script already uses. Existing story events are wired to its
+  inputs: `activate` (lurk), `CancelWithdraw` (hunt) and `withdraw_despawn` (leave). The new tables are appended
+  at the end of the file and the edited composite's header is repointed to them. Everything else in the file stays
+  byte for byte the same: per level, 12–24 bytes change plus 0.7–10 KB appended.
+- **Mission 7.** Four existing links in `M11_SAVING_KANE` are retargeted to different inputs of the Alien that's
+  already there. That's 20 bytes, and the file size doesn't change.
+
+Every result is checked by `tools/validate.py`: tables stay sorted and unique, the composite-instance ranges stay
+contiguous, no link points to an entity that doesn't exist, and only the intended composites change. The format
+notes, the Alien module's inputs and every edit are documented in
+**[docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md)**.
+
+## Requirements
+
+- **Alien: Isolation on Steam** (Windows, or Linux through Proton). The installer patches only files that are
+  byte-identical to the final Steam release. Other stores may work if their files are identical: point the
+  installer at the folder and it will tell you.
+- **Linux:** bash, coreutils and curl, which every desktop distribution already has. For the graphical folder
+  picker you also need zenity or kdialog; without them the installer asks in the terminal.
+- **Windows:** Windows 10 or 11, with the built-in Windows PowerShell 5.1 or PowerShell 7.
+- **Optional, recommended:** [Bay's Alien Isolation Overhaul](https://www.nexusmods.com/alienisolation/mods/16).
+  HyperActive Alien was designed on top of it.
+
+## Installation
+
+Close the game first. The installers refuse to run while it's open.
+
+### Linux (Steam / Proton)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.sh | bash
+```
+
+Options go after `bash -s --`:
+
+```bash
+# the game is somewhere unusual
+curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.sh | bash -s -- --game-dir "/mnt/games/SteamLibrary/steamapps/common/Alien Isolation"
+
+# see what is installed, change nothing
+curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.sh | bash -s -- --status
+
+# show what would happen, change nothing
+curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.sh | bash -s -- --dry-run
+```
+
+### Windows (PowerShell)
+
+Open **PowerShell** (Start menu → type `PowerShell` → Enter) and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1 | iex
+```
+
+With options:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -GameDir 'D:\SteamLibrary\steamapps\common\Alien Isolation'
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -Status
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -DryRun
+```
+
+### What the installers do
+
+1. **Find the game.** They look for `AI.exe` in every Steam library: the Steam registry keys and
+   `libraryfolders.vdf` on Windows, and the native, Flatpak and Snap Steam folders plus `libraryfolders.vdf` on
+   Linux. If the game isn't there, **a folder picker opens**: the standard folder dialog on Windows, zenity or
+   kdialog on Linux, or a prompt in the terminal. You can pick the game folder or `AI.exe` itself.
+2. **Get the patch data**, 22 KB from this repository. When run from a clone or a downloaded ZIP, they use the
+   bundled `patches/` folder and need no internet.
+3. **Check each of the five level files** (`COMMANDS.PAK` of SCI_ANDROIDLAB, SCI_HUB, HAB_SHOPPINGCENTRE,
+   TECH_HUB and HAB_AIRPORT) by SHA-256:
+   - **original:** patched in place, then checked again. If the result isn't exactly right, the original is put
+     back and the level is reported.
+   - **already HyperActive:** left as is.
+   - **anything else** (another mod, another game version): **not touched**, with a warning. The other levels
+     still install.
+4. **Nothing else.** No DLLs, no ASI loader, no settings files, no backup copies left behind. The patch itself
+   carries the original bytes for the uninstall.
+
+### Manual install (offline)
+
+Download this repository (**Code → Download ZIP**), extract it, and run the installer from that folder:
+
+```bash
+./install.sh                                           # Linux
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1  # Windows
+```
+
+The patch format is plain text plus raw bytes ([documented here](docs/REVERSE-ENGINEERING.md#patch-format)), so
+it can also be applied with any hex editor.
+
+## Playing
+
+There is nothing to configure. Play as usual. Each Alien turns up when the story reaches its moment.
+
+- **The cue is the sound.** Every new Alien arrives in the vents with the game's backstage spawn sound. After
+  that, the usual rules apply: the motion tracker, noise, hiding.
+- **Quickest way to see it:** *Load Game* → the start of **Mission 8 (Haven)**. Restore power at the San
+  Cristobal transit station and listen.
+- **Saves.** The mod doesn't touch save files. Changes start at their story moment, so a save made in the middle
+  of a stretch may start that stretch without the new Alien. The next stretch works normally.
+
+## Uninstall
+
+```bash
+# Linux
+curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.sh | bash -s -- --uninstall
+```
+
+```powershell
+# Windows
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -Uninstall
+```
+
+The five files go back to the original, byte for byte, checked by SHA-256. Steam's **Verify integrity of game
+files** also removes the mod. Keep in mind it also reverts every other mod that changed game files.
+
+## Troubleshooting
+
+| Message or problem | What to do |
+|---|---|
+| *Alien: Isolation was not found in your Steam libraries* | Pick the folder in the dialog, or pass `--game-dir` / `-GameDir`. |
+| *Alien: Isolation is running* | Close the game (on Linux, wait for Proton to exit) and run it again. |
+| *this COMMANDS.PAK is not the one HyperActive Alien was made for* | Another mod changed that level's script, or the game files differ from Steam's. Remove the other mod or verify the game files, then install again. The other levels work regardless. |
+| *patch failed, original restored* / access denied (Windows) | The file couldn't be written. Run PowerShell as administrator if the game is under `Program Files`. |
+| The Alien never shows up | Run with `--status` / `-Status` to confirm all five levels say *installed*. Remember the stretch starts at its story moment, and a mid-stretch save may skip it. |
+| The game updated or Steam verified the files | The mod is gone along with the changes. Run the installer again. |
+| Windows: *running scripts is disabled* | That only affects running a downloaded `.ps1` file. Use the `irm … \| iex` line, or `powershell -ExecutionPolicy Bypass -File .\install.ps1`. |
+
+## Compatibility
+
+- **Bay's Overhaul:** compatible, and the recommended pairing. Bay's changes *how* the Alien behaves (its AI
+  configs) and HyperActive changes *where and when* it shows up, so the two stack.
+- **Mods that replace `COMMANDS.PAK`** of SCI_ANDROIDLAB, SCI_HUB, HAB_SHOPPINGCENTRE, TECH_HUB or HAB_AIRPORT
+  (for example, other Alien spawn mods) conflict on that level. The installer detects it and skips that level.
+- **Graphics, texture, HUD, subtitle, camera, input and ASI mods**
+  ([CameraAlien](https://github.com/sidnei-almeida/alien-isolation-cameraalien),
+  [VozAlien](https://github.com/sidnei-almeida/alien-isolation-vozalien),
+  [QuickTurn](https://www.nexusmods.com/alienisolation/mods/187), ...) don't overlap at all.
+- **Mod managers (Vortex and others):** the five level scripts aren't part of most mods, and the files are
+  edited in place, so existing hardlink deployments are untouched. If a manager later deploys its own copy of one
+  of these files, run the installer again.
+- **Difficulty and DLC:** all difficulties. The DLC missions aren't touched.
+
+## Building from source
+
+The published patches can be rebuilt from your own copy of the game. The game files are only read.
+
+```bash
+git clone https://github.com/sidnei-almeida/alien-isolation-hyperactivealien.git
+cd alien-isolation-hyperactivealien
+export CATHODELIB_INFO_DAT=/path/to/CathodeLib/CathodeLib/Resources/info.dat   # entity names, see below
+./build.sh                 # regenerates patches/ and checks them; prints "patches unchanged" on a match
+tools/selftest.sh          # install.sh end to end against a fake game
+pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
+```
+
+`COMMANDS.PAK` stores only 4-byte hashes, not names. The names come from `Resources/info.dat` in
+[CathodeLib](https://github.com/MattFiler/CathodeLib), and parsed tables are cached in `tools/.cache/`.
+
+| Path | What it is |
+|---|---|
+| `patches/` | What the installers apply: `manifest.tsv` (sizes and SHA-256 of each file before and after), `<LEVEL>.edits`, `<LEVEL>.tail` |
+| `tools/hyperactive.py` | The plan: which Alien goes where and which story events start, send out and withdraw it |
+| `tools/m11.py` | The four Mission 7 link retargets |
+| `tools/pakedit.py` | Adds entities, parameters and links to a composite by appending tables |
+| `tools/pak2.py`, `tools/sg.py` | `COMMANDS.PAK` reader, ShortGuid hash |
+| `tools/validate.py` | Structural checks on a patched file |
+| `tools/build.py`, `tools/make_patches.py`, `tools/check_patches.py` | Build pipeline and patch-format checks |
+| `tools/graph.py`, `dumpcomp.py`, `inlinks.py`, `alienscan.py`, `ambgate.py` | Research tools: dump a composite, list links, find Aliens and ambient gates |
+| `tools/selftest.sh`, `tools/selftest.ps1`, `tools/make_fixture.py` | Installer tests on synthetic data, run by CI on Linux and Windows |
+
+## Credits
+
+- **Matt Filer**: [CathodeLib](https://github.com/MattFiler/CathodeLib) and
+  [OpenCAGE](https://github.com/MattFiler/OpenCAGE) (MIT). Years of reverse engineering of the Cathode engine
+  made `COMMANDS.PAK` readable at all. HyperActive Alien has its own small reader and writer, and uses
+  CathodeLib's name tables when rebuilding.
+- [**Bay's Alien Isolation Overhaul**](https://www.nexusmods.com/alienisolation/mods/16): the Alien tuning this
+  mod was designed around.
+- [**Prepare to die all time**](https://www.nexusmods.com/alienisolation/mods/30): the idea that started this,
+  that the Alien should turn up where the game lets you relax.
+- Sister mods: [CameraAlien](https://github.com/sidnei-almeida/alien-isolation-cameraalien) (gamepad camera) and
+  [VozAlien](https://github.com/sidnei-almeida/alien-isolation-vozalien) (the Alien hears your microphone).
+
+## Disclaimer
+
+HyperActive Alien is an unofficial fan modification. It is not affiliated with or endorsed by SEGA, Creative
+Assembly or 20th Century Studios. Alien: Isolation and all related marks belong to their respective owners. No
+game files are distributed: the patches are 22 KB of edits to five level scripts, applied to your own copy.
+
+## License
+
+[MIT](LICENSE) © 2026 Sidnei Alves de Almeida

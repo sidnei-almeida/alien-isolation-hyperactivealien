@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ee36b"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f7d66"/></marker>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b120d"/><stop offset="1" stop-color="#101a13"/></linearGradient>
+</defs>
+<rect width="1200" height="540" rx="14" fill="url(#bg)"/>
+<text x="600.0" y="48" text-anchor="middle" font-size="24" font-weight="600" fill="#e6efe8">Onde o Alien ganha trabalho novo</text>
+<line x1="60" y1="120" x2="1140" y2="120" stroke="#2f5c39" stroke-width="3"/>
+<circle cx="60.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="60.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">1</text>
+<circle cx="120.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="120.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">2</text>
+<circle cx="180.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="180.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">3</text>
+<circle cx="240.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="240.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">4</text>
+<circle cx="300.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="300.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">5</text>
+<circle cx="360.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="360.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">6</text>
+<circle cx="420.0" cy="120" r="15" fill="#e3c86b" stroke="#8ee36b" stroke-width="2"/>
+<text x="420.0" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#0b120d">7</text>
+<circle cx="480.0" cy="120" r="15" fill="#8ee36b" stroke="#8ee36b" stroke-width="2"/>
+<text x="480.0" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#0b120d">8</text>
+<circle cx="540.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="540.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">9</text>
+<circle cx="600.0" cy="120" r="15" fill="#8ee36b" stroke="#8ee36b" stroke-width="2"/>
+<text x="600.0" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#0b120d">10</text>
+<circle cx="660.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="660.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">11</text>
+<circle cx="720.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="720.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">12</text>
+<circle cx="780.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="780.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">13</text>
+<circle cx="840.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="840.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">14</text>
+<circle cx="900.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="900.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">15</text>
+<circle cx="960.0" cy="120" r="15" fill="#8ee36b" stroke="#8ee36b" stroke-width="2"/>
+<text x="960.0" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#0b120d">16</text>
+<circle cx="1020.0" cy="120" r="15" fill="#8ee36b" stroke="#8ee36b" stroke-width="2"/>
+<text x="1020.0" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#0b120d">17</text>
+<circle cx="1080.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="1080.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">18</text>
+<circle cx="1140.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="1140.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">19</text>
+<text x="30" y="76" text-anchor="start" font-size="14" font-weight="normal" fill="#5f7d66">Missão</text>
+<path d="M 420.0 137 L 420.0 170 L 138.0 190 L 138.0 226" fill="none" stroke="#e3c86b" stroke-width="2" opacity="0.7"/>
+<rect x="30.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#e3c86b" stroke-width="2"/>
+<text x="138.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#e3c86b">Missão 7</text>
+<text x="138.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Sintéticos Seegson</text>
+<text x="138.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">depósito do Working Joe:</text>
+<text x="138.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">desce com muito mais</text>
+<text x="138.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">frequência; a cena do rapto</text>
+<text x="138.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">sempre acontece e depois</text>
+<text x="138.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">ele continua caçando</text>
+<path d="M 480.0 137 L 480.0 170 L 369.0 190 L 369.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="261.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="369.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 8</text>
+<text x="369.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Refúgio</text>
+<text x="369.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">San Cristobal: espreita</text>
+<text x="369.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">enquanto você religa a</text>
+<text x="369.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">energia, caça quando o</text>
+<text x="369.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trânsito volta. Na Galleria,</text>
+<text x="369.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">ronda até o QG dos Marshals</text>
+<path d="M 600.0 137 L 600.0 170 L 600.0 190 L 600.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="492.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="600.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 10</text>
+<text x="600.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Armadilha</text>
+<text x="600.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Galleria, a caminho do</text>
+<text x="600.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trem: espreita nos dutos</text>
+<text x="600.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">e caça quando você chega</text>
+<text x="600.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">à estação</text>
+<path d="M 960.0 137 L 960.0 170 L 831.0 190 L 831.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="723.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="831.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 16</text>
+<text x="831.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Transmissão</text>
+<text x="831.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Tech Hub, a caminho da torre</text>
+<text x="831.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">de comunicações: espreita</text>
+<text x="831.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">nos dutos o trajeto inteiro</text>
+<path d="M 1020.0 137 L 1020.0 170 L 1062.0 190 L 1062.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="954.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="1062.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 17</text>
+<text x="1062.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Desolação</text>
+<text x="1062.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">terminal Spaceflight com a</text>
+<text x="1062.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">estação desabando: entra</text>
+<text x="1062.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">nos dutos no primeiro</text>
+<text x="1062.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">tremor</text>
+<circle cx="380" cy="495" r="8" fill="#8ee36b"/>
+<text x="396" y="500" text-anchor="start" font-size="15" font-weight="normal" fill="#9fb3a5">alien novo (HyperActive)</text>
+<circle cx="680" cy="495" r="8" fill="#e3c86b"/>
+<text x="696" y="500" text-anchor="start" font-size="15" font-weight="normal" fill="#9fb3a5">alien existente mais ativo</text>
+</svg>

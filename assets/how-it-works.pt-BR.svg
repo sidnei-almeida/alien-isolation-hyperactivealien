@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8ee36b"/></marker>
+<marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5f7d66"/></marker>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b120d"/><stop offset="1" stop-color="#101a13"/></linearGradient>
+</defs>
+<rect width="1200" height="470" rx="14" fill="url(#bg)"/>
+<text x="600.0" y="48" text-anchor="middle" font-size="24" font-weight="600" fill="#e6efe8">Um ponto, do início ao fim</text>
+<rect x="30" y="90" width="205" height="140" rx="10" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="132.5" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#e6efe8">Momento da história</text>
+<text x="132.5" y="152" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">a energia volta,</text>
+<text x="132.5" y="174" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">uma porta abre,</text>
+<text x="132.5" y="196" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">a estação treme…</text>
+<rect x="262" y="90" width="205" height="140" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="364.5" y="124" text-anchor="middle" font-size="21" font-weight="600" fill="#e6efe8">Espreita</text>
+<text x="364.5" y="152" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">nasce nos dutos com o</text>
+<text x="364.5" y="174" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">som de spawn do jogo;</text>
+<text x="364.5" y="196" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">você ouve ele lá em cima</text>
+<rect x="494" y="90" width="205" height="140" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="596.5" y="124" text-anchor="middle" font-size="21" font-weight="600" fill="#e6efe8">Desce</text>
+<text x="596.5" y="152" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">se ouvir ou sentir você,</text>
+<text x="596.5" y="174" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">ou sozinho depois de</text>
+<text x="596.5" y="196" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">200–400 s (timer do jogo)</text>
+<rect x="726" y="90" width="205" height="140" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="828.5" y="124" text-anchor="middle" font-size="21" font-weight="600" fill="#e6efe8">Caça</text>
+<text x="828.5" y="152" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">em alguns pontos, um</text>
+<text x="828.5" y="174" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">momento depois o manda</text>
+<text x="828.5" y="196" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">sair para procurar você</text>
+<rect x="958" y="90" width="205" height="140" rx="10" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
+<text x="1060.5" y="124" text-anchor="middle" font-size="21" font-weight="600" fill="#e3c86b">Vai embora</text>
+<text x="1060.5" y="152" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">antes de cenas e NPCs</text>
+<text x="1060.5" y="174" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">humanos volta aos dutos;</text>
+<text x="1060.5" y="196" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">ou quando a fase acaba</text>
+<line x1="239" y1="160.0" x2="256" y2="160.0" stroke="#8ee36b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="471" y1="160.0" x2="488" y2="160.0" stroke="#8ee36b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="703" y1="160.0" x2="720" y2="160.0" stroke="#8ee36b" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="935" y1="160.0" x2="952" y2="160.0" stroke="#5f7d66" stroke-width="2.5" marker-end="url(#arrow-dim)"/>
+<path d="M 596.5 236 C 596.5 300, 364.5 300, 364.5 240" fill="none" stroke="#5f7d66" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#arrow-dim)"/>
+<text x="480.5" y="322" text-anchor="middle" font-size="14" font-weight="normal" fill="#5f7d66" font-style="italic">repete</text>
+<text x="600.0" y="380" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">Tudo aqui é o módulo de alien de bastidor do próprio jogo (BACKSTAGEPLAYERDETECTION), o mesmo que</text>
+<text x="600.0" y="404" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">o alien ambiente usa: mesma IA, mesmos sons, mesmos dutos. O HyperActive Alien só decide quando começa e termina.</text>
+</svg>

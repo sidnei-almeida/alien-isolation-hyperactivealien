@@ -1,0 +1,43 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts (syntax + ShellCheck)
+        run: |
+          bash -n install.sh build.sh tools/selftest.sh
+          shellcheck -S warning install.sh build.sh tools/selftest.sh
+      - name: PowerShell scripts (syntax)
+        shell: pwsh
+        run: |
+          foreach ($f in 'install.ps1', 'tools/selftest.ps1') {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $errors | Format-List; exit 1 }
+          }
+      - name: Python tools (compile)
+        run: python3 -m py_compile tools/*.py
+      - name: Patch files
+        run: python3 tools/check_patches.py
+      - name: install.sh end-to-end (fake game)
+        run: tools/selftest.sh
+      - name: install.ps1 end-to-end on PowerShell 7 / Linux (fake game)
+        shell: pwsh
+        run: ./tools/selftest.ps1 -Shell pwsh
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.ps1 end-to-end on Windows PowerShell 5.1 (fake game)
+        shell: powershell
+        run: ./tools/selftest.ps1 -Shell powershell
+      - name: install.ps1 end-to-end on PowerShell 7 (fake game)
+        shell: pwsh
+        run: ./tools/selftest.ps1 -Shell pwsh
