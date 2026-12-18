@@ -49,6 +49,8 @@ function Expect([string]$state, [string]$msg) {
 }
 
 function Run([string[]]$a) {
+    # Windows PowerShell 5.1 turns a child's stderr into an error record, which 'Stop' would make fatal here
+    $ErrorActionPreference = 'Continue'
     $common = @('-NoProfile', '-NonInteractive')
     if ($onWindows) { $common += @('-ExecutionPolicy', 'Bypass') }
     & $Shell @common -File $installer @a *> $null
