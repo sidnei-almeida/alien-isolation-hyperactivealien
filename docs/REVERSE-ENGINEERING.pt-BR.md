@@ -196,7 +196,7 @@ tamanho, 20 bytes no total):
 
 | Fase | Composite da história | Posição de spawn vem de | Espreitar (`activate`) | Caçar (`activate` + `CancelWithdraw`) | Ir embora (`withdraw_despawn`) |
 |---|---|---|---|---|---|
-| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | `AlienSpawnPos1` do ambiente | `TerminalPowered.on_delay_finished` | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished` | `Trigger_ReturnToStation.on_entered` |
+| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | `AlienSpawnPos1` do ambiente | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `Trigger_ReturnToStation.on_entered` | |
 | HAB_SHOPPINGCENTRE | `M12_TASK_FOR_WAIT\M12_PART_03\M12_PT03` | `BackstagePlayerDetection` do ambiente | `Checkpoint_MissionPartStart.finished_saving` / `.finished_loading` | | `PlayerCloseToMHQ.on_entered` |
 | HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | `BackstagePlayerDetection` do ambiente | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | `POSM_SpawnPos1` do ambiente | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
@@ -206,6 +206,16 @@ Onde não há link de "ir embora", a troca de fase encerra o Alien junto com tod
 `tools/hyperactive.py` é esta tabela em código. A versão 0.1.0 também caçava em `PlayerTriggerBox_1.on_entered` na
 Missão 10 (ao chegar à plataforma do trem). É um beco sem saída que você não pode deixar até o trem chegar, então
 a caçada saiu.
+
+A Missão 8 mudou depois do teste no jogo. Até os primeiros builds da 0.2.0 o Alien espreitava desde a energia
+reserva (`TerminalPowered`) e ia embora em `Trigger_ReturnToStation`. Ele nunca descia perto do controle do
+trânsito, e ir embora na estação fazia ele nunca aparecer. Enquanto isso, a Taylor fica ferida na plataforma da
+estação desde o início da missão (com uma cutscene pré-renderizada ali) até `ConsoleUsed2ndTime_ActivateTransit`,
+cujo `LogicDelay_TrainIsON.triggered` tira ela e o Samuels do jogo. Então agora o Alien só nasce nesse mesmo evento,
+e fica até a viagem de trem, passando pela chegada dos bandidos (`Trigger_ReturnToStation` cria eles, e o único
+script ali é uma fala de rádio e um objetivo). Nascer executa o recuo de bastidor do arquétipo no
+`finished_spawning`, o que desfaria um `CancelWithdraw` mandado no mesmo instante. Por isso, onde um Alien só nasce
+para caçar, a própria saída `activated` dele também manda o `CancelWithdraw`.
 
 ## O fôlego
 

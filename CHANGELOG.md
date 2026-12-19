@@ -13,6 +13,11 @@
   time out. The breather never brings back an Alien the story sent away, and never cancels a hunt the story started.
 - **Mission 7:** after the abduction scene it still hunts, now until the breather sends it back. Then it lurks on
   the *alert* timer again instead of the mission's HOLD.
+- **Mission 8 (San Cristobal):** play-testing showed the Alien never got down around the transit control, and it
+  left at the station, so it never showed up. Now it arrives hunting when the transit line powers up and hunts
+  again back at the tram station as the armed survivors turn up. It stays until the tram ride. It no longer exists
+  before the line powers up, so it never meets the injured Taylor on the station platform; the game removes her at
+  that same moment.
 - **Mission 10:** no more hunt on the tram platform, a dead end you can't leave until the tram arrives. The Alien
   still lurks there.
 

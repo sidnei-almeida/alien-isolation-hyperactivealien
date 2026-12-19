@@ -191,7 +191,7 @@ all):
 
 | Level | Story composite | Spawn position from | Lurk (`activate`) | Hunt (`activate` + `CancelWithdraw`) | Leave (`withdraw_despawn`) |
 |---|---|---|---|---|---|
-| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | ambient `AlienSpawnPos1` | `TerminalPowered.on_delay_finished` | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished` | `Trigger_ReturnToStation.on_entered` |
+| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | ambient `AlienSpawnPos1` | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `Trigger_ReturnToStation.on_entered` | |
 | HAB_SHOPPINGCENTRE | `M12_TASK_FOR_WAIT\M12_PART_03\M12_PT03` | ambient `BackstagePlayerDetection` | `Checkpoint_MissionPartStart.finished_saving` / `.finished_loading` | | `PlayerCloseToMHQ.on_entered` |
 | HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | ambient `BackstagePlayerDetection` | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | ambient `POSM_SpawnPos1` | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
@@ -201,6 +201,16 @@ Where there's no "leave" link, the level change ends the Alien along with everyt
 `tools/hyperactive.py` is this table in code. Version 0.1.0 also hunted at `PlayerTriggerBox_1.on_entered` in
 Mission 10 (reaching the tram platform). That's a dead end you can't leave until the tram arrives, so the hunt was
 dropped.
+
+Mission 8 changed after play-testing. Up to 0.2.0's first builds the Alien lurked from the backup power
+(`TerminalPowered`) and left at `Trigger_ReturnToStation`. It never got down around the transit control, and
+leaving at the station meant it never showed up at all. Meanwhile Taylor lies injured on the station platform
+from the mission start (with a pre-rendered cutscene there) until `ConsoleUsed2ndTime_ActivateTransit`, whose
+`LogicDelay_TrainIsON.triggered` despawns her and Samuels. So the Alien now only spawns at that same event, and
+stays until the tram ride, through the bandits' arrival (`Trigger_ReturnToStation` spawns them, and the only
+scripting there is a radio line and an objective). Spawning runs the archetype's backstage withdraw on
+`finished_spawning`, which would undo a `CancelWithdraw` sent in the same instant. So where an Alien only spawns
+to hunt, its own `activated` output sends the `CancelWithdraw` too.
 
 ## The breather
 

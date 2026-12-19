@@ -73,8 +73,9 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 - **Feels like the game.** Each Alien is started by a story event (power coming back, a door opening, the station
   shaking) and uses the game's own backstage-alien module, the same one its ambient Alien uses. You hear it in the
   vents with the vanilla spawn sound before anything happens.
-- **Never stuck with you.** Every new Alien has a way out: it leaves before scripted scenes and human NPCs, or
-  when the level ends. Cutscenes and story beats play exactly as designed.
+- **Never stuck with you.** Every new Alien has a way out: it leaves before scripted scenes, or when the level
+  ends, and it never turns up while a character the story still needs is lying exposed. Cutscenes and story beats
+  play exactly as designed.
 - **Always a way to lose it.** Many of these places were built without the Alien in mind and have few lockers, or
   none. So every Alien the mod brings or wakes up gets a breather: after about a minute out of the vents (a minute
   and a half where there are lockers nearby) it climbs back in, and stays there for 40–60 s before it can come out
@@ -99,7 +100,7 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 | Mission | Where | What happens | Breather | When it leaves |
 |---|---|---|---|---|
 | **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you. If they're already dead, it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 60 s | When the mission's own script says so |
-| **8 · Haven** | San Cristobal transit | Gets into the vents when backup power comes on. Comes out hunting when the whole transit line powers up. | 90 s / 40 s | As you head back to the station, before the armed survivors show up |
+| **8 · Haven** | San Cristobal transit | Arrives hunting the moment the whole transit line powers up (the same moment the game takes the injured Taylor off the station, so it never meets her). Hunts again when you get back to the tram station, right as the armed survivors turn up. | 90 s / 40 s | With the tram ride |
 | **8 · Haven** | Seegson Galleria | Lurks in the vents for the walk to the Marshal Bureau. | 60 s / 60 s | Close to the Marshal Bureau |
 | **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram, and lurks while you wait for it. | 60 s / 60 s | With the tram ride |
 | **16 · Transmission** | Tech Hub | Lurks in the vents for the whole walk to the comms tower. | 60 s / 60 s | When you leave the area |
@@ -136,8 +137,10 @@ the same rules:
 3. **The game's rules decide when it drops in.** If it hears or senses you it comes down. Otherwise the game's own
    alert timer (200–400 s in both vanilla and Bay's Overhaul) brings it out by itself. Nothing is forced on a
    schedule.
-4. **Always an exit.** Before scripted scenes and human NPCs it withdraws through the game's own withdraw logic,
-   and nothing survives a level change. It never sits in a cutscene or a story conversation.
+4. **Always an exit.** Before scripted scenes it withdraws through the game's own withdraw logic, and nothing
+   survives a level change. It never sits in a cutscene or a story conversation, and it isn't around while a
+   character the story still needs is lying exposed. Armed survivors are fair game, as they are for the game's own
+   Alien.
 5. **Always a way to lose it.** A place the game never sent the Alien to may have nowhere to hide. So it never
    camps: after its time out of the vents (the breather above) it goes back in through the same withdraw the game's
    own scripts use, rests, and only then returns to lurking. Hide and stay quiet, and you get your breath back.
@@ -269,8 +272,8 @@ There is nothing to configure. Play as usual. Each Alien turns up when the story
 
 - **The cue is the sound.** Every new Alien arrives in the vents with the game's backstage spawn sound. After
   that, the usual rules apply: the motion tracker, noise, hiding.
-- **Quickest way to see it:** *Load Game* → the start of **Mission 8 (Haven)**. Restore power at the San
-  Cristobal transit station and listen.
+- **Quickest way to see it:** *Load Game* → the start of **Mission 8 (Haven)**. Power up the San Cristobal
+  transit line, then head back to the tram station.
 - **Can't shake it?** Break line of sight and keep quiet. After its time out of the vents it climbs back in and
   stays there for about a minute. That's your window to move on, so use it.
 - **Saves.** The mod doesn't touch save files. Changes start at their story moment, so a save made in the middle

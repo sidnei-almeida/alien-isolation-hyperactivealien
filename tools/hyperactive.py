@@ -29,9 +29,10 @@ PLAN = {
  'SCI_HUB': [(  # Mission 8, San Cristobal: transit control, power, back to the tram station
     'SCRIPT_STORYMISSION\\M12_TASK_FOR_WAIT\\M12_PART_01\\M12_PT01',
     ('SCRIPT_AMBIENTMISSION\\SCI_HUB\\AMBIENTMISSION_01\\AMB_01_SCRIPT', 'AlienSpawnPos1'),
-    [('TerminalPowered', 'on_delay_finished')],                     # backup power comes on
-    [('ConsoleUsed2ndTime_ActivateTransit', 'on_delay_finished')],  # whole transit section powers up
-    [('Trigger_ReturnToStation', 'on_entered')],                    # before Samuels/Taylor and the bandits
+    [],   # not before the line powers up: until then Taylor lies injured at the station (and has a cutscene there)
+    [('ConsoleUsed2ndTime_ActivateTransit', 'on_delay_finished'),   # line powers up; the same event removes Taylor/Samuels
+     ('Trigger_ReturnToStation', 'on_entered')],                    # back at the tram station, as the bandits arrive
+    [],   # stays until the tram ride: in play-testing it only ever got down at the station (no cutscene there)
     ROOMY, False)],
  'HAB_SHOPPINGCENTRE': [
    (  # Mission 8, Galleria: off the tram, walk to the Marshal HQ (no hiding lockers in the Galleria)
@@ -137,6 +138,8 @@ for story, who, lurk, hunt, withdraw, (out_s, rest_s), realert in PLAN[level]:
     for nme, p in hunt:
         link(c, E.ent(c, nme), p, alien, ACTIVATE)
         link(c, E.ent(c, nme), p, alien, HUNT)
+    if hunt and not lurk:   # it only ever spawns to hunt. Spawning re-applies the backstage withdraw, which would undo a
+        link(c, alien, 'activated', alien, HUNT)   # CancelWithdraw sent in the same instant, so hunt once it's spawned
     for nme, p in withdraw: link(c, E.ent(c, nme), p, alien, WITHDRAW)
     got = breather(c, out_s, rest_s, realert)
     print(f"{story.split(chr(92))[-1]}: {what}, lurk {len(lurk)} hunt {len(hunt)} withdraw {len(withdraw)}, "

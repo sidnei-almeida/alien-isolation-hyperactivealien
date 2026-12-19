@@ -74,8 +74,9 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 - **Parece do jogo.** Cada Alien começa com um evento da história (a energia voltando, uma porta abrindo, a
   estação tremendo) e usa o módulo de alien de bastidor do próprio jogo, o mesmo do Alien ambiente. Você ouve ele
   nos dutos com o som de spawn original antes de qualquer coisa acontecer.
-- **Nunca fica preso com você.** Todo Alien novo tem saída: vai embora antes de cenas roteirizadas e de NPCs
-  humanos, ou quando a fase acaba. Cutscenes e momentos da história acontecem exatamente como foram feitos.
+- **Nunca fica preso com você.** Todo Alien novo tem saída: vai embora antes de cenas roteirizadas, ou quando a
+  fase acaba, e nunca aparece enquanto um personagem que a história ainda precisa está caído e exposto. Cutscenes e
+  momentos da história acontecem exatamente como foram feitos.
 - **Sempre dá pra despistar.** Muitos desses lugares foram feitos sem pensar no Alien e têm poucos armários, ou
   nenhum. Por isso todo Alien que o mod traz ou acorda ganha um fôlego: depois de mais ou menos um minuto fora dos
   dutos (um minuto e meio onde há armários por perto) ele volta para dentro, e fica lá de 40 a 60 s antes de poder
@@ -100,7 +101,7 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 | Missão | Onde | O que acontece | Fôlego | Quando ele vai embora |
 |---|---|---|---|---|
 | **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você. Se eles já estiverem mortos, ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 60 s | Quando o script da própria missão manda |
-| **8 · Refúgio** | Trânsito de San Cristobal | Entra nos dutos quando a energia reserva volta. Sai caçando quando a linha de trânsito inteira liga. | 90 s / 40 s | Quando você volta para a estação, antes dos sobreviventes armados aparecerem |
+| **8 · Refúgio** | Trânsito de San Cristobal | Chega caçando no momento em que a linha de trânsito inteira liga (o mesmo momento em que o jogo tira a Taylor ferida da estação, então ele nunca encontra ela). Caça de novo quando você volta para a estação do trem, bem na hora em que os sobreviventes armados aparecem. | 90 s / 40 s | Com a viagem de trem |
 | **8 · Refúgio** | Seegson Galleria | Espreita nos dutos durante a caminhada até o QG dos Marshals. | 60 s / 60 s | Perto do QG dos Marshals |
 | **10 · A Armadilha** | Seegson Galleria → trânsito | Entra nos dutos quando você é mandado para o trem, e espreita enquanto você espera por ele. | 60 s / 60 s | Com a viagem de trem |
 | **16 · Transmissão** | Tech Hub | Espreita nos dutos durante todo o caminho até a torre de comunicações. | 60 s / 60 s | Quando você sai da área |
@@ -138,9 +139,10 @@ mesmas regras:
 3. **As regras do jogo decidem quando ele desce.** Se ele te ouvir ou te perceber, ele desce. Senão, o timer de
    alerta do próprio jogo (200–400 s, tanto no original quanto no Bay's Overhaul) traz ele para fora sozinho.
    Nada é forçado num horário.
-4. **Sempre tem saída.** Antes de cenas roteirizadas e de NPCs humanos ele recua pela lógica de recuo do próprio
-   jogo, e nada sobrevive a uma troca de fase. Ele nunca fica no meio de uma cutscene ou de uma conversa da
-   história.
+4. **Sempre tem saída.** Antes de cenas roteirizadas ele recua pela lógica de recuo do próprio jogo, e nada
+   sobrevive a uma troca de fase. Ele nunca fica no meio de uma cutscene ou de uma conversa da história, e não
+   está por perto enquanto um personagem que a história ainda precisa está caído e exposto. Sobreviventes armados
+   são alvo, como são para o Alien do próprio jogo.
 5. **Sempre dá pra despistar.** Um lugar para onde o jogo nunca mandou o Alien pode não ter onde se esconder.
    Então ele nunca acampa: depois do tempo dele fora dos dutos (o fôlego acima) ele volta para dentro pelo mesmo
    recuo que os scripts do próprio jogo usam, descansa, e só então volta a espreitar. Esconda-se, fique quieto, e
@@ -275,8 +277,8 @@ Não há nada para configurar. Jogue normalmente. Cada Alien aparece quando a hi
 
 - **O aviso é o som.** Todo Alien novo chega nos dutos com o som de spawn de bastidor do próprio jogo. Daí em
   diante valem as regras de sempre: detector de movimento, barulho, esconderijo.
-- **Jeito mais rápido de ver:** *Carregar jogo* → o início da **Missão 8 (Refúgio)**. Religue a energia na
-  estação de trânsito de San Cristobal e escute.
+- **Jeito mais rápido de ver:** *Carregar jogo* → o início da **Missão 8 (Refúgio)**. Ligue a linha de trânsito
+  de San Cristobal e volte para a estação do trem.
 - **Não consegue despistar?** Saia da linha de visão e fique quieto. Depois do tempo dele fora dos dutos ele volta
   para dentro e fica lá por cerca de um minuto. É a sua janela para seguir em frente, então aproveite.
 - **Saves.** O mod não mexe nos saves. As mudanças começam no momento da história de cada uma, então um save
