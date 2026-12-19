@@ -77,8 +77,8 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
   when the level ends. Cutscenes and story beats play exactly as designed.
 - **Always a way to lose it.** Many of these places were built without the Alien in mind and have few lockers, or
   none. So every Alien the mod brings or wakes up gets a breather: after about a minute out of the vents (a minute
-  and a half where there are lockers nearby) it climbs back in and stays there for a while. Get out of sight, keep
-  quiet, and it goes.
+  and a half where there are lockers nearby) it climbs back in, and stays there for 40–60 s before it can come out
+  again. Get out of sight, keep quiet, and it goes. Not for long, though.
 - **Nothing on screen changes.** No new HUD, text, markers or objectives. A viewer can't tell the game is modded
   until the Alien drops out of a vent where it never used to.
 - **Plays well with your mods.** It patches five level script files and nothing else. Bay's Overhaul and other AI
@@ -98,16 +98,18 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 
 | Mission | Where | What happens | Breather | When it leaves |
 |---|---|---|---|---|
-| **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you. If they're already dead, it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 120 s | When the mission's own script says so |
-| **8 · Haven** | San Cristobal transit | Gets into the vents when backup power comes on. Comes out hunting when the whole transit line powers up. | 90 s / 90 s | As you head back to the station, before the armed survivors show up |
-| **8 · Haven** | Seegson Galleria | Lurks in the vents for the walk to the Marshal Bureau. | 60 s / 120 s | Close to the Marshal Bureau |
-| **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram, and lurks while you wait for it. | 60 s / 120 s | With the tram ride |
-| **16 · Transmission** | Tech Hub | Lurks in the vents for the whole walk to the comms tower. | 60 s / 120 s | When you leave the area |
-| **17 · Desolation** | Spaceflight terminal | Gets into the vents with the first quake as the station falls apart. | 60 s / 120 s | When you leave the area |
+| **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you. If they're already dead, it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 60 s | When the mission's own script says so |
+| **8 · Haven** | San Cristobal transit | Gets into the vents when backup power comes on. Comes out hunting when the whole transit line powers up. | 90 s / 40 s | As you head back to the station, before the armed survivors show up |
+| **8 · Haven** | Seegson Galleria | Lurks in the vents for the walk to the Marshal Bureau. | 60 s / 60 s | Close to the Marshal Bureau |
+| **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram, and lurks while you wait for it. | 60 s / 60 s | With the tram ride |
+| **16 · Transmission** | Tech Hub | Lurks in the vents for the whole walk to the comms tower. | 60 s / 60 s | When you leave the area |
+| **17 · Desolation** | Spaceflight terminal | Gets into the vents with the first quake as the station falls apart. | 60 s / 60 s | When you leave the area |
 
 **Breather:** how long the Alien can stay out of the vents (dropped in, or hunting) before it's sent back, then how
 long it stays in them before it can come out again. Where lockers are far away, or there are none at all (the
-Galleria, the Spaceflight terminal, most of Seegson Synthetics), it gets the shorter leash. It doesn't break off
+Galleria, the Spaceflight terminal, most of Seegson Synthetics), it gets the shorter leash and a slightly longer
+rest. The rest is kept as short as the quick vent times the mod was designed with (30–60 s, where Bay's Overhaul
+ships 90–200 s), so it's a breather, not a break. It doesn't break off
 mid-search: the game lets it finish what it's doing, and forces it back only after 45 s more. The Mission 10
 stretch doesn't hunt any more: the tram platform is a dead end you can't leave until the tram arrives.
 
@@ -270,7 +272,7 @@ There is nothing to configure. Play as usual. Each Alien turns up when the story
 - **Quickest way to see it:** *Load Game* → the start of **Mission 8 (Haven)**. Restore power at the San
   Cristobal transit station and listen.
 - **Can't shake it?** Break line of sight and keep quiet. After its time out of the vents it climbs back in and
-  stays there for a couple of minutes. That's your window to move on.
+  stays there for about a minute. That's your window to move on, so use it.
 - **Saves.** The mod doesn't touch save files. Changes start at their story moment, so a save made in the middle
   of a stretch may start that stretch without the new Alien. The next stretch works normally.
 

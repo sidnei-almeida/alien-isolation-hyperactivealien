@@ -8,7 +8,8 @@
   lockers, or none, so in a tight spot it could keep finding you. Every Alien the mod brings or wakes up, Mission
   7's included, now gets a breather. After 60 s out of the vents (90 s at the San Cristobal transit, which has
   lockers nearby) it goes back in through the game's own gentle withdraw. It finishes its search first and is forced
-  back after 45 s more. Then it rests for 120 s (90 s) before it lurks again. A hunt started by the story counts as
+  back after 45 s more. Then it rests in the vents for 60 s (40 s) before it lurks again, as short as the quick
+  vent times the mod was designed with (30–60 s), so it's a breather, not a break. A hunt started by the story counts as
   time out. The breather never brings back an Alien the story sent away, and never cancels a hunt the story started.
 - **Mission 7:** after the abduction scene it still hunts, now until the breather sends it back. Then it lurks on
   the *alert* timer again instead of the mission's HOLD.

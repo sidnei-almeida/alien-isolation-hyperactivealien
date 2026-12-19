@@ -78,8 +78,8 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
   humanos, ou quando a fase acaba. Cutscenes e momentos da história acontecem exatamente como foram feitos.
 - **Sempre dá pra despistar.** Muitos desses lugares foram feitos sem pensar no Alien e têm poucos armários, ou
   nenhum. Por isso todo Alien que o mod traz ou acorda ganha um fôlego: depois de mais ou menos um minuto fora dos
-  dutos (um minuto e meio onde há armários por perto) ele volta para dentro e fica lá por um tempo. Saia da vista
-  dele, fique quieto, e ele vai embora.
+  dutos (um minuto e meio onde há armários por perto) ele volta para dentro, e fica lá de 40 a 60 s antes de poder
+  sair de novo. Saia da vista dele, fique quieto, e ele vai embora. Mas não por muito tempo.
 - **Nada muda na tela.** Nenhum HUD, texto, marcador ou objetivo novo. Quem assiste não percebe que o jogo tem
   mod até o Alien sair de um duto onde nunca saía.
 - **Convive com seus mods.** Altera cinco arquivos de script de fase e mais nada. O Bay's Overhaul e outros mods
@@ -99,16 +99,18 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 
 | Missão | Onde | O que acontece | Fôlego | Quando ele vai embora |
 |---|---|---|---|---|
-| **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você. Se eles já estiverem mortos, ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 120 s | Quando o script da própria missão manda |
-| **8 · Refúgio** | Trânsito de San Cristobal | Entra nos dutos quando a energia reserva volta. Sai caçando quando a linha de trânsito inteira liga. | 90 s / 90 s | Quando você volta para a estação, antes dos sobreviventes armados aparecerem |
-| **8 · Refúgio** | Seegson Galleria | Espreita nos dutos durante a caminhada até o QG dos Marshals. | 60 s / 120 s | Perto do QG dos Marshals |
-| **10 · A Armadilha** | Seegson Galleria → trânsito | Entra nos dutos quando você é mandado para o trem, e espreita enquanto você espera por ele. | 60 s / 120 s | Com a viagem de trem |
-| **16 · Transmissão** | Tech Hub | Espreita nos dutos durante todo o caminho até a torre de comunicações. | 60 s / 120 s | Quando você sai da área |
-| **17 · Desolação** | Terminal Spaceflight | Entra nos dutos com o primeiro tremor, enquanto a estação desmorona. | 60 s / 120 s | Quando você sai da área |
+| **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você. Se eles já estiverem mortos, ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 60 s | Quando o script da própria missão manda |
+| **8 · Refúgio** | Trânsito de San Cristobal | Entra nos dutos quando a energia reserva volta. Sai caçando quando a linha de trânsito inteira liga. | 90 s / 40 s | Quando você volta para a estação, antes dos sobreviventes armados aparecerem |
+| **8 · Refúgio** | Seegson Galleria | Espreita nos dutos durante a caminhada até o QG dos Marshals. | 60 s / 60 s | Perto do QG dos Marshals |
+| **10 · A Armadilha** | Seegson Galleria → trânsito | Entra nos dutos quando você é mandado para o trem, e espreita enquanto você espera por ele. | 60 s / 60 s | Com a viagem de trem |
+| **16 · Transmissão** | Tech Hub | Espreita nos dutos durante todo o caminho até a torre de comunicações. | 60 s / 60 s | Quando você sai da área |
+| **17 · Desolação** | Terminal Spaceflight | Entra nos dutos com o primeiro tremor, enquanto a estação desmorona. | 60 s / 60 s | Quando você sai da área |
 
 **Fôlego:** quanto tempo o Alien pode ficar fora dos dutos (depois de descer, ou caçando) antes de ser mandado de
 volta, e depois quanto tempo ele fica neles antes de poder sair de novo. Onde os armários ficam longe, ou nem
-existem (a Galleria, o terminal Spaceflight, quase todo o Sintéticos Seegson), a coleira é mais curta. Ele não
+existem (a Galleria, o terminal Spaceflight, quase todo o Sintéticos Seegson), a coleira é mais curta e o descanso
+um pouco mais longo. O descanso é tão curto quanto os tempos de duto rápidos com que o mod foi feito (30–60 s, onde
+o Bay's Overhaul vem com 90–200 s): é um fôlego, não uma folga. Ele não
 larga uma busca no meio: o jogo deixa ele terminar o que está fazendo, e só força a volta depois de mais 45 s. O
 trecho da Missão 10 não tem mais caçada: a plataforma do trem é um beco sem saída que você não pode deixar até o
 trem chegar.
@@ -276,7 +278,7 @@ Não há nada para configurar. Jogue normalmente. Cada Alien aparece quando a hi
 - **Jeito mais rápido de ver:** *Carregar jogo* → o início da **Missão 8 (Refúgio)**. Religue a energia na
   estação de trânsito de San Cristobal e escute.
 - **Não consegue despistar?** Saia da linha de visão e fique quieto. Depois do tempo dele fora dos dutos ele volta
-  para dentro e fica lá por uns dois minutos. É a sua janela para seguir em frente.
+  para dentro e fica lá por cerca de um minuto. É a sua janela para seguir em frente, então aproveite.
 - **Saves.** O mod não mexe nos saves. As mudanças começam no momento da história de cada uma, então um save
   feito no meio de um trecho pode começar aquele trecho sem o Alien novo. O trecho seguinte funciona normalmente.
 

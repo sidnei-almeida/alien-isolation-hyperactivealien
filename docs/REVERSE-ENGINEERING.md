@@ -237,8 +237,11 @@ timers (parameter `Sec`, a float; the values are reused from the parameter table
 
 | Where | OUT | REST |
 |---|---|---|
-| Mission 8 San Cristobal transit (lockers nearby) | 90 s | 90 s |
-| everywhere else | 60 s | 120 s |
+| Mission 8 San Cristobal transit (lockers nearby) | 90 s | 40 s |
+| everywhere else | 60 s | 60 s |
+
+REST stays within the quick vent times the mod was designed with (`Vent_Attract_Time_Max` 30–60 s in
+ALIENCONFIGS, where Bay's Overhaul ships 90–200 s), so the breather never turns into a long break.
 
 Mission 7's Alien has `use_backstage_hold = true`, so `unhide` would put it back on HOLD (stays in the vents unless
 you're loud). One more delay, 1 s after the rest, calls `SetBackstageAlert` so it keeps dropping in by itself,

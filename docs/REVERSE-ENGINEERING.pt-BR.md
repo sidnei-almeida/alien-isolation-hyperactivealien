@@ -242,8 +242,11 @@ de parâmetros, que já tem todos eles):
 
 | Onde | OUT | REST |
 |---|---|---|
-| Missão 8, trânsito de San Cristobal (armários por perto) | 90 s | 90 s |
-| todo o resto | 60 s | 120 s |
+| Missão 8, trânsito de San Cristobal (armários por perto) | 90 s | 40 s |
+| todo o resto | 60 s | 60 s |
+
+O REST fica dentro dos tempos de duto rápidos com que o mod foi feito (`Vent_Attract_Time_Max` de 30 a 60 s no
+ALIENCONFIGS, onde o Bay's Overhaul vem com 90–200 s), então o fôlego nunca vira uma pausa longa.
 
 O Alien da Missão 7 tem `use_backstage_hold = true`, então o `unhide` devolveria ele ao HOLD (fica nos dutos a menos
 que você faça barulho). Mais um atraso, 1 s depois do descanso, chama `SetBackstageAlert` para ele continuar

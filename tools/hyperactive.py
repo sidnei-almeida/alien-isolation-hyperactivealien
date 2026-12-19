@@ -16,9 +16,10 @@ ACTIVATE, HUNT, WITHDRAW, FORCE_SOUND = 'activate', '#4f5d31b8', '#0a482273', '#
 RESTORE = '#b41b7956'                                                                      # RestoreWithdraw
 GONE = {pin(x) for x in (WITHDRAW, 'force_withdraw_despawn', 'withdraw_hide', 'force_withdraw_hide', 'deactivate')}
 UNHIDES = {pin(x) for x in (HUNT, RESTORE, 'unhide')}
-# (seconds out of the vents before it is sent back, seconds it then stays in them)
-TIGHT = (60, 120)    # few or no hiding lockers nearby (tools/escape.py)
-ROOMY = (90, 90)     # lockers within ~10 m, like the game's own Alien areas
+# (seconds out of the vents before it is sent back, seconds it then stays in them). The rest is kept to the quick
+# vent times the mod was designed with (Vent_Attract_Time_Max 30-60 s; Bay's ships 90-200): a breather, not a break.
+TIGHT = (60, 60)     # few or no hiding lockers nearby (tools/escape.py)
+ROOMY = (90, 40)     # lockers within ~10 m, like the game's own Alien areas
 # level -> list of (story composite, alien, lurk events, hunt events, withdraw events, breather, re-alert after rest)
 #   alien: (spawn composite, spawn entity) for a new one, or the name of the story's own one
 PLAN = {
