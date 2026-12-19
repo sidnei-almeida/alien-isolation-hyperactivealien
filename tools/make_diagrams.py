@@ -56,7 +56,7 @@ L = {
   'legend_fix': 'existing alien made more active',
   'spots': [
     (7, 'Seegson Synthetics', ['Working Joe storage area:', 'comes down much more often;', 'the abduction scene always', 'plays, then it hunts for a', 'minute and climbs back in']),
-    (8, 'Haven', ['San Cristobal: hunts once', 'the line is live, and again', 'at the tram station.', 'Galleria: lurks on the walk', 'to the Marshal Bureau']),
+    (8, 'Haven', ['San Cristobal: hunts once', 'the line is live; at the', 'tram station it waits for', 'the bandits, then comes', 'back for them and you']),
     (10, 'The Trap', ['Galleria, on the way to the', 'tram: lurks in the vents', 'until the tram arrives']),
     (16, 'Transmission', ['Tech Hub, on the way to the', 'comms tower: lurks in the', 'vents for the whole walk']),
     (17, 'Desolation', ['Spaceflight terminal while', 'the station falls apart:', 'enters the vents at the', 'first quake']),
@@ -78,7 +78,7 @@ L = {
   'legend_fix': 'alien existente mais ativo',
   'spots': [
     (7, 'Sint\u00e9ticos Seegson', ['dep\u00f3sito do Working Joe:', 'desce com muito mais', 'frequ\u00eancia; a cena do rapto', 'sempre acontece, e depois', 'ele ca\u00e7a por um minuto']),
-    (8, 'Ref\u00fagio', ['San Cristobal: ca\u00e7a quando', 'a linha liga e de novo na', 'esta\u00e7\u00e3o do trem. Na Galleria,', 'ronda at\u00e9 o QG dos Marshals']),
+    (8, 'Ref\u00fagio', ['San Cristobal: ca\u00e7a quando', 'a linha liga; na esta\u00e7\u00e3o', 'do trem espera os bandidos', 'e depois volta atr\u00e1s', 'deles e de voc\u00ea']),
     (10, 'A Armadilha', ['Galleria, a caminho do', 'trem: espreita nos dutos', 'at\u00e9 o trem chegar']),
     (16, 'Transmiss\u00e3o', ['Tech Hub, a caminho da torre', 'de comunica\u00e7\u00f5es: espreita', 'nos dutos o trajeto inteiro']),
     (17, 'Desola\u00e7\u00e3o', ['terminal Spaceflight com a', 'esta\u00e7\u00e3o desabando: entra', 'nos dutos no primeiro', 'tremor']),

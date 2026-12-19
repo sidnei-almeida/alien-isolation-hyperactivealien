@@ -16,6 +16,7 @@ O arquivo em si só guarda hashes.
 - [Adicionar uma entidade sem reescrever o arquivo inteiro](#adicionar-uma-entidade-sem-reescrever-o-arquivo-inteiro)
 - [Missão 7: quatro links redirecionados](#missão-7-quatro-links-redirecionados)
 - [Os Aliens novos](#os-aliens-novos)
+- [O som do Alien](#o-som-do-alien)
 - [O fôlego](#o-fôlego)
 - [Formato do patch](#formato-do-patch)
 - [Nomes internos das missões](#nomes-internos-das-missões)
@@ -196,8 +197,7 @@ tamanho, 20 bytes no total):
 
 | Fase | Composite da história | Posição de spawn vem de | Espreitar (`activate`) | Caçar (`activate` + `CancelWithdraw`) | Ir embora (`withdraw_despawn`) |
 |---|---|---|---|---|---|
-| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | `AlienSpawnPos1` do ambiente | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `Trigger_ReturnToStation.on_entered` | |
-| HAB_SHOPPINGCENTRE | `M12_TASK_FOR_WAIT\M12_PART_03\M12_PT03` | `BackstagePlayerDetection` do ambiente | `Checkpoint_MissionPartStart.finished_saving` / `.finished_loading` | | `PlayerCloseToMHQ.on_entered` |
+| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | `AlienSpawnPos1` do ambiente | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `h_BanditsGetsAgressive.on_delay_finished`, `LogicDelay_BanditsRetreat.on_delay_finished` | |
 | HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | `BackstagePlayerDetection` do ambiente | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | `POSM_SpawnPos1` do ambiente | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
 | HAB_AIRPORT | `M32_RACE_TO_FREE_THE_TORRENS\M32_PART_03\M32_PT03` | `AlienSpawnPos1` do ambiente | `PlayerTriggerBox_6.on_entered` | | |
@@ -216,6 +216,37 @@ e fica até a viagem de trem, passando pela chegada dos bandidos (`Trigger_Retur
 script ali é uma fala de rádio e um objetivo). Nascer executa o recuo de bastidor do arquétipo no
 `finished_spawning`, o que desfaria um `CancelWithdraw` mandado no mesmo instante. Por isso, onde um Alien só nasce
 para caçar, a própria saída `activated` dele também manda o `CancelWithdraw`.
+
+O teste seguinte achou o problema oposto. Os quatro bandidos nascem em `Trigger_ReturnToStation` e esperam fora de
+vista (`CMD_Idle`) até você chamar o trem, e o Alien caçando achou e matou todos antes de o jogador encontrar
+eles. Então `Trigger_ReturnToStation` agora manda `force_withdraw_hide` (direto para os dutos: o recuo imediato que
+o `M14_PT02` do TECH_HUB usa), e chamar o trem traz ele de volta. `Suicide_Barriers01.call_succeeded` →
+`LogicDelay_Checkpoint2` → `LogicDelay_BanditsAreComing` traz os bandidos com as lanternas e manda `unhide`. O
+Alien caça quando eles ficam hostis (`NPC_Aggression_Monitor_1.on_aggressive` → `h_BanditsGetsAgressive`) ou
+quando desistem e recuam (`LogicDelay_BanditsRetreat`, 60 s depois de chamar o trem). O trecho da Seegson Galleria
+da mesma missão (`M12_PT03`, a caminhada até o QG dos Marshals) saiu.
+
+## O som do Alien
+
+Os sons do Alien ficam no banco Wwise `Alien`. Toda fase lista esse banco em `WORLD/SOUNDLOADZONES.DAT`, mas nada
+carrega ele até um script pedir. As missões feitas com Alien fazem isso com um `SoundLoadBank`. O `M14_PT02` do
+TECH_HUB tem um com `sound_bank` = "Alien" e `trigger_via_pin` = true, disparado por `StartMission` →
+`load_bank`, mais um link de `sound_bank` para um `VariableString.reference` com o mesmo nome. O `M11_PT01` coloca
+"Alien" na lista do banco da missão. As histórias onde o mod coloca Aliens não carregam esse banco, então até os
+primeiros builds da 0.2.0 esses Aliens ficavam mudos (percebido no teste, Missão 8).
+
+Todo composite de história que não carrega "Alien" agora ganha esse mesmo par: o `SoundLoadBank` e o
+`VariableString` dele. Ele é disparado pelos eventos que carregam os bancos da própria missão, ou pelos eventos de
+espreitar do Alien onde a missão não carrega nenhum. Os dois valores de parâmetro já existem em cada arquivo: a
+string "Alien" (o `VariableString` dos scripts ambientes usa ela) e o `true` do arquétipo.
+
+| Composite da história | Carregava "Alien" antes | Agora carrega em |
+|---|---|---|
+| `M11_PT01` (Missão 7) | sim, `SoundLoadBank_3` no `MissionStart` | sem mudança |
+| `M12_PT01` (Missão 8) | não | `StartMission.StartMission` |
+| `M14_PT01` (Missão 10) | não | `SetPlayerInventory.on_allowed` |
+| `M29_PT_04` (Missão 16) | não (não carrega banco nenhum) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
+| `M32_PT03` (Missão 17) | não | `StartMission.StartMission` |
 
 ## O fôlego
 

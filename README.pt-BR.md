@@ -22,12 +22,12 @@
 ---
 
 Quem joga Alien: Isolation por tempo suficiente aprende o ritmo dele. Alguns trechos são do Alien: o hospital, a
-Galleria à noite. Depois vêm as tarefas: religar a energia na estação de trânsito, voltar até os Marshals,
-esperar um trem. O roteiro não coloca o Alien ali, então você só anda. Quando você percebe isso, a tensão acaba.
+Galleria à noite. Depois vêm as tarefas: religar a energia na estação de trânsito, esperar um trem, ir
+até a torre de comunicações. O roteiro não coloca o Alien ali, então você só anda. Quando você percebe isso, a tensão acaba.
 
-**O HyperActive Alien acaba com essas folgas.** Em seis trechos de cinco missões, o Alien entra nos dutos quando
+**O HyperActive Alien acaba com essas folgas.** Em cinco missões, o Alien entra nos dutos quando
 algo acontece na história, deixa você ouvir ele, e desce quando te percebe ou quando o timer do próprio jogo
-acaba. Antes de uma cena roteirizada ou de sobreviventes humanos, ele volta para os dutos e vai embora. É o Alien
+acaba. Antes de uma cena roteirizada, ele volta para os dutos e vai embora. É o Alien
 do próprio jogo em tudo: mesma IA, mesmos dutos, mesmos sons, mesmos timers. O mod só decide **quando** ele
 aparece.
 
@@ -85,7 +85,7 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
   mod até o Alien sair de um duto onde nunca saía.
 - **Convive com seus mods.** Altera cinco arquivos de script de fase e mais nada. O Bay's Overhaul e outros mods
   de IA valem para esses Aliens também. Arquivos alterados por outro mod são detectados e deixados em paz.
-- **Instalação segura, desinstalação limpa.** São 47 KB de patches de bytes, conferidos por SHA-256 antes e
+- **Instalação segura, desinstalação limpa.** São 44 KB de patches de bytes, conferidos por SHA-256 antes e
   depois. A desinstalação devolve os arquivos originais byte por byte. Os arquivos são editados no lugar, então
   os hardlinks de gerenciadores de mods continuam funcionando.
 - **Atualiza no lugar.** Rodar o instalador de novo troca uma versão antiga do mod pela atual.
@@ -101,8 +101,7 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 | Missão | Onde | O que acontece | Fôlego | Quando ele vai embora |
 |---|---|---|---|---|
 | **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você. Se eles já estiverem mortos, ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 60 s | Quando o script da própria missão manda |
-| **8 · Refúgio** | Trânsito de San Cristobal | Chega caçando no momento em que a linha de trânsito inteira liga (o mesmo momento em que o jogo tira a Taylor ferida da estação, então ele nunca encontra ela). Caça de novo quando você volta para a estação do trem, bem na hora em que os sobreviventes armados aparecem. | 90 s / 40 s | Com a viagem de trem |
-| **8 · Refúgio** | Seegson Galleria | Espreita nos dutos durante a caminhada até o QG dos Marshals. | 60 s / 60 s | Perto do QG dos Marshals |
+| **8 · Refúgio** | Trânsito de San Cristobal | Chega caçando no momento em que a linha de trânsito inteira liga (o mesmo momento em que o jogo tira a Taylor ferida da estação, então ele nunca encontra ela). Quando você volta para a estação do trem, ele some nos dutos enquanto os sobreviventes armados esperam escondidos. Quando você chama o trem e eles chegam, ele volta a espreitar, e sai caçando quando eles abrem fogo ou desistem e recuam. | 90 s / 40 s | Com a viagem de trem |
 | **10 · A Armadilha** | Seegson Galleria → trânsito | Entra nos dutos quando você é mandado para o trem, e espreita enquanto você espera por ele. | 60 s / 60 s | Com a viagem de trem |
 | **16 · Transmissão** | Tech Hub | Espreita nos dutos durante todo o caminho até a torre de comunicações. | 60 s / 60 s | Quando você sai da área |
 | **17 · Desolação** | Terminal Spaceflight | Entra nos dutos com o primeiro tremor, enquanto a estação desmorona. | 60 s / 60 s | Quando você sai da área |
@@ -165,10 +164,12 @@ O HyperActive Alien usa esse arquétipo de dois jeitos:
 
 - **Aliens novos (Missões 8, 10, 16, 17).** Uma instância desse arquétipo é adicionada ao composite da missão, num
   ponto de spawn que o script ambiente da própria fase já usa. Eventos da história que já existem são ligados às
-  entradas dela: `activate` (espreitar), `CancelWithdraw` (caçar) e `withdraw_despawn` (ir embora).
+  entradas dela: `activate` (espreitar), `CancelWithdraw` (caçar) e `withdraw_despawn` (ir embora). Os próprios
+  eventos da história também carregam o banco de som `Alien` do jogo, como fazem as missões feitas com Alien. Sem
+  ele o Alien fica mudo.
 - **Missão 7.** Quatro links que já existem em `M11_SAVING_KANE` são redirecionados para outras entradas do
   Alien que já está lá (20 bytes, no lugar).
-- **O fôlego, nos seis.** Dois timers `TriggerDelay` do próprio jogo por Alien. A saída `exited_backstage` do
+- **O fôlego, nos cinco.** Dois timers `TriggerDelay` do próprio jogo por Alien. A saída `exited_backstage` do
   arquétipo (ou o começo de uma caçada) dispara o primeiro, e `entered_backstage` para ele. Quando ele acaba, chama
   `withdraw_hide`, o recuo suave: o Alien termina a busca, e só é forçado a voltar depois de mais 45 s. Isso
   também dispara o segundo timer, que chama `unhide` para devolver o Alien ao comportamento normal de bastidor.
@@ -177,7 +178,7 @@ O HyperActive Alien usa esse arquétipo de dois jeitos:
   história tirou, e nunca desfaz uma caçada que a história começou.
 
 As tabelas novas vão para o fim do arquivo e o cabeçalho do composite editado passa a apontar para elas. O resto
-do arquivo fica igual byte por byte: por fase, mudam 14–34 bytes e são acrescentados de 0,9 a 23 KB.
+do arquivo fica igual byte por byte: por fase, mudam 14–34 bytes e são acrescentados de 1 a 23 KB.
 
 Todo resultado passa pelo `tools/validate.py`: as tabelas continuam ordenadas e sem repetição, as faixas de
 instâncias dos composites continuam contíguas, nenhum link aponta para uma entidade que não existe, e só mudam os
@@ -241,7 +242,7 @@ Com opções:
    Linux. Se o jogo não estiver lá, **abre um seletor de pasta**: a janela padrão de escolher pasta no Windows, o
    zenity ou o kdialog no Linux, ou uma pergunta no terminal. Você pode escolher a pasta do jogo ou o próprio
    `AI.exe`.
-2. **Pegam os dados do patch**, 47 KB deste repositório. Quando rodam de um clone ou de um ZIP baixado, usam a
+2. **Pegam os dados do patch**, 44 KB deste repositório. Quando rodam de um clone ou de um ZIP baixado, usam a
    pasta `patches/` que vem junto e não precisam de internet.
 3. **Conferem cada um dos cinco arquivos de fase** (o `COMMANDS.PAK` de SCI_ANDROIDLAB, SCI_HUB,
    HAB_SHOPPINGCENTRE, TECH_HUB e HAB_AIRPORT) por SHA-256:
@@ -376,7 +377,7 @@ O `COMMANDS.PAK` guarda só hashes de 4 bytes, não nomes. Os nomes vêm do `Res
 
 O HyperActive Alien é uma modificação não oficial feita por fã. Não é afiliado nem endossado pela SEGA, Creative
 Assembly ou 20th Century Studios. Alien: Isolation e todas as marcas relacionadas pertencem aos seus donos.
-Nenhum arquivo do jogo é distribuído: os patches são 47 KB de edições em cinco scripts de fase, aplicadas na sua
+Nenhum arquivo do jogo é distribuído: os patches são 44 KB de edições em cinco scripts de fase, aplicadas na sua
 própria cópia.
 
 ## Licença

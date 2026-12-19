@@ -16,6 +16,7 @@ only hashes.
 - [Adding an entity without a full re-serializer](#adding-an-entity-without-a-full-re-serializer)
 - [Mission 7: four link retargets](#mission-7-four-link-retargets)
 - [The new Aliens](#the-new-aliens)
+- [The Alien's sound](#the-aliens-sound)
 - [The breather](#the-breather)
 - [Patch format](#patch-format)
 - [Internal mission names](#internal-mission-names)
@@ -191,8 +192,7 @@ all):
 
 | Level | Story composite | Spawn position from | Lurk (`activate`) | Hunt (`activate` + `CancelWithdraw`) | Leave (`withdraw_despawn`) |
 |---|---|---|---|---|---|
-| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | ambient `AlienSpawnPos1` | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `Trigger_ReturnToStation.on_entered` | |
-| HAB_SHOPPINGCENTRE | `M12_TASK_FOR_WAIT\M12_PART_03\M12_PT03` | ambient `BackstagePlayerDetection` | `Checkpoint_MissionPartStart.finished_saving` / `.finished_loading` | | `PlayerCloseToMHQ.on_entered` |
+| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | ambient `AlienSpawnPos1` | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `h_BanditsGetsAgressive.on_delay_finished`, `LogicDelay_BanditsRetreat.on_delay_finished` | |
 | HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | ambient `BackstagePlayerDetection` | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | ambient `POSM_SpawnPos1` | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
 | HAB_AIRPORT | `M32_RACE_TO_FREE_THE_TORRENS\M32_PART_03\M32_PT03` | ambient `AlienSpawnPos1` | `PlayerTriggerBox_6.on_entered` | | |
@@ -211,6 +211,37 @@ stays until the tram ride, through the bandits' arrival (`Trigger_ReturnToStatio
 scripting there is a radio line and an objective). Spawning runs the archetype's backstage withdraw on
 `finished_spawning`, which would undo a `CancelWithdraw` sent in the same instant. So where an Alien only spawns
 to hunt, its own `activated` output sends the `CancelWithdraw` too.
+
+The next play-test found the opposite problem. The four bandits spawn at `Trigger_ReturnToStation` and wait out of
+sight (`CMD_Idle`) until you call the tram, and the hunting Alien found and killed them all before the player ever
+met them. So `Trigger_ReturnToStation` now sends `force_withdraw_hide` (straight into the vents: the immediate
+withdraw TECH_HUB's `M14_PT02` uses), and the tram call brings it back. `Suicide_Barriers01.call_succeeded` →
+`LogicDelay_Checkpoint2` → `LogicDelay_BanditsAreComing` brings the bandits in with their torches and sends
+`unhide`. The Alien hunts when they turn hostile (`NPC_Aggression_Monitor_1.on_aggressive` →
+`h_BanditsGetsAgressive`) or when they give up and pull back (`LogicDelay_BanditsRetreat`, 60 s after the call).
+The Seegson Galleria stretch of the same mission (`M12_PT03`, the walk to the Marshal Bureau) was dropped.
+
+## The Alien's sound
+
+The Alien's sounds are in the Wwise bank `Alien`. Every level lists it in `WORLD/SOUNDLOADZONES.DAT`, but nothing
+loads it until a script asks. Missions written with an Alien do that with a `SoundLoadBank`. TECH_HUB's
+`M14_PT02` has one with `sound_bank` = "Alien" and `trigger_via_pin` = true, fired by `StartMission` →
+`load_bank`, plus a link from `sound_bank` to a `VariableString.reference` holding the same name. `M11_PT01` puts
+"Alien" in the list of its mission bank instead. The stories the mod brings Aliens into don't load it, so up to
+0.2.0's first builds those Aliens were mute (heard in play-testing, Mission 8).
+
+Every story composite that doesn't load "Alien" now gets that same pair: the `SoundLoadBank` and its
+`VariableString`. It's fired by the events that load the mission's own banks, or by the Alien's lurk events where
+the mission loads none. Both parameter values already exist in each file: the "Alien" string (the ambient
+scripts' own `VariableString` uses it) and the archetype's `true`.
+
+| Story composite | Loaded "Alien" before | Now loaded on |
+|---|---|---|
+| `M11_PT01` (Mission 7) | yes, `SoundLoadBank_3` on `MissionStart` | unchanged |
+| `M12_PT01` (Mission 8) | no | `StartMission.StartMission` |
+| `M14_PT01` (Mission 10) | no | `SetPlayerInventory.on_allowed` |
+| `M29_PT_04` (Mission 16) | no (it loads no banks at all) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
+| `M32_PT03` (Mission 17) | no | `StartMission.StartMission` |
 
 ## The breather
 

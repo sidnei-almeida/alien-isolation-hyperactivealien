@@ -4,6 +4,9 @@
 
 ### The Alien
 
+- **You can hear it now.** The Alien's sounds are in a sound bank the game only loads in missions written with an
+  Alien, so the new Aliens in Missions 8, 10, 16 and 17 were mute. Each of those missions now loads it alongside
+  its own sounds, the same way. Mission 7 already did.
 - **Always a way to lose it.** Many of the mod's stretches were built without the Alien and have few hiding
   lockers, or none, so in a tight spot it could keep finding you. Every Alien the mod brings or wakes up, Mission
   7's included, now gets a breather. After 60 s out of the vents (90 s at the San Cristobal transit, which has
@@ -18,6 +21,10 @@
   again back at the tram station as the armed survivors turn up. It stays until the tram ride. It no longer exists
   before the line powers up, so it never meets the injured Taylor on the station platform; the game removes her at
   that same moment.
+- **Mission 8, the bandits at the tram station:** the next play-test had the Alien kill all four before you ever
+  met them (they wait out of sight until you call the tram). Now it slips into the vents as you get back to the
+  station, lurks again once you call the tram and they come in, and hunts when they open fire or pull back.
+- **Mission 8, Seegson Galleria:** the walk to the Marshal Bureau no longer has an Alien.
 - **Mission 10:** no more hunt on the tram platform, a dead end you can't leave until the tram arrives. The Alien
   still lurks there.
 
