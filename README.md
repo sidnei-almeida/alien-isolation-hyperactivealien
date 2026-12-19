@@ -68,7 +68,7 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 
 ## Highlights
 
-- **No more safe errands.** New Alien stretches in Missions 10, 16 and 17, and a much more active Alien in
+- **No more safe errands.** New Alien stretches in Missions 10, 15 and 17, and a much more active Alien in
   Mission 7. The quiet parts of the story are the ones it now visits.
 - **Feels like the game.** Each Alien is started by a story event (power coming back, a door opening, the station
   shaking) and uses the game's own backstage-alien module, the same one its ambient Alien uses. You hear it in the
@@ -94,14 +94,14 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 ## Where the Alien shows up
 
 <p align="center">
-  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Mission 7: the existing Alien is more active. Missions 10, 16 and 17: new Alien stretches." width="100%">
+  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Mission 7: the existing Alien is more active. Missions 10, 15 and 17: new Alien stretches." width="100%">
 </p>
 
 | Mission | Where | What happens | Breather | When it leaves |
 |---|---|---|---|---|
-| **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you. If they're already dead, it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 60 s | When the mission's own script says so |
+| **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you or hear the Alien first; only a survivor dying beforehand cancels it, and then it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 60 s | When the mission's own script says so |
 | **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram, and lurks while you wait for it. | 60 s / 60 s | With the tram ride |
-| **16 · Transmission** | Tech Hub | Lurks in the vents for the whole walk to the comms tower. | 60 s / 60 s | When you leave the area |
+| **15 · The Message** | Lorenz SysTech lobby, the mission's last stretch | Lurks in the vents for the whole walk to the comms tower lift. | 60 s / 60 s | When you take the lift |
 | **17 · Desolation** | Spaceflight terminal | Gets into the vents with the first quake as the station falls apart. | 60 s / 60 s | When you leave the area |
 
 **Breather:** how long the Alien can stay out of the vents (dropped in, or hunting) before it's sent back, then how
@@ -120,7 +120,7 @@ stretch doesn't hunt any more: the tram platform is a dead end you can't leave u
 | 8 (San Cristobal, Galleria) | Story characters everywhere: the injured Taylor and Samuels, survivors, the bandits at the tram station. In play-testing an Alien there broke their scenes and conversations. Versions before 0.2.0's final one changed it; the installer puts it back. |
 | 9 (LV-426) | A self-contained sequence somewhere else. |
 | 11–14 (until the nest) | In the story the Alien has just been flushed off the station. Bringing it back early would spoil what you find in the reactor. |
-| 15 (Anesidora) | A ship interior without the vent network the backstage Alien needs. |
+| 15 (the Anesidora) | A ship interior without the vent network the backstage Alien needs. The walk to the comms tower that ends this mission has an Alien (see above). |
 | All the others | The vanilla game already gives the Alien that ground. |
 
 ## Design rules
@@ -158,7 +158,7 @@ applies the BACKSTAGEALERT or BACKSTAGEHOLD AI configs. It also handles withdraw
 
 HyperActive Alien uses it in two ways:
 
-- **New Aliens (Missions 10, 16, 17).** One instance of that archetype is added to the story mission's
+- **New Aliens (Missions 10, 15, 17).** One instance of that archetype is added to the story mission's
   composite, at a spawn point the level's own ambient script already uses. Existing story events are wired to its
   inputs: `activate` (lurk), `CancelWithdraw` (hunt) and `withdraw_despawn` (leave). The story's own events also
   load the game's `Alien` sound bank, the way missions written with an Alien do. Without it the Alien is mute.
@@ -272,8 +272,8 @@ There is nothing to configure. Play as usual. Each Alien turns up when the story
 
 - **The cue is the sound.** Every new Alien arrives in the vents with the game's backstage spawn sound. After
   that, the usual rules apply: the motion tracker, noise, hiding.
-- **Quickest way to see it:** *Load Game* → the start of **Mission 16 (Transmission)**. The Alien is in the
-  Tech Hub vents from the start: walk towards the comms tower and listen.
+- **Quickest way to see it:** *Load Game* → the start of **Mission 10 (The Trap)**. Once Waits and Marlow are
+  done talking and you're sent to the tram, the Alien gets into the Galleria vents: listen.
 - **Can't shake it?** Break line of sight and keep quiet. After its time out of the vents it climbs back in and
   stays there for about a minute. That's your window to move on, so use it.
 - **Saves.** The mod doesn't touch save files. Changes start at their story moment, so a save made in the middle

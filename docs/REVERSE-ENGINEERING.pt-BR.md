@@ -252,16 +252,16 @@ string "Alien" (o `VariableString` dos scripts ambientes usa ela) e o `true` do 
 |---|---|---|
 | `M11_PT01` (Missão 7) | sim, `SoundLoadBank_3` no `MissionStart` | sem mudança |
 | `M14_PT01` (Missão 10) | não | `SetPlayerInventory.on_allowed`, `GetToTransit.on_delay_finished` |
-| `M29_PT_04` (Missão 16) | não (não carrega banco nenhum) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
+| `M29_PT_04` (Missão 15) | não (não carrega banco nenhum) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
 | `M32_PT03` (Missão 17) | não | `StartMission.StartMission`, `PlayerTriggerBox_6.on_entered` |
 
 A Missão 8 ficou muda mesmo com o banco pedido, e não é por falta de memória de som: os bancos dela mais o
 `Alien` dão 8,6 MB, e missões originais carregam o mesmo tanto (o hospital, `M09_PT02`: 8,7 MB; a Missão 7:
-8,4 MB). Os trechos que o mod mantém carregam menos: Missão 10 4,8 MB, Missão 16 4,3 MB, Missão 17 6,9 MB.
+8,4 MB). Os trechos que o mod mantém carregam menos: Missão 10 4,8 MB, Missão 15 4,3 MB, Missão 17 6,9 MB.
 
 O banco tem só a criatura: voz, respiração, passos, dutos, ataques (550 sons, 52 eventos, nenhum objeto de
 música). A trilha fica nos bancos de conjunto de música `MS_1`…`MS_10`, tocados por um `MusicController` na
-missão: as Missões 10 e 17 têm os dois (`MS_4`, `MS_9`), o trecho do Tech Hub da Missão 16 não tem nenhum e fica
+missão: as Missões 10 e 17 têm os dois (`MS_4`, `MS_9`), o trecho do Tech Hub da Missão 15 não tem nenhum e fica
 sem trilha.
 
 ## O fôlego
@@ -277,7 +277,7 @@ trecho, armários no mesmo andar):
 | Missão 7, Sintéticos Seegson | nenhum | 10,5 m | 32% |
 | Missão 8, trânsito de San Cristobal (saiu) | 9,9 m | 28,4 m | 23% |
 | Missões 8 / 10, Galleria | nenhum | 14–17 m | 41–60% |
-| Missão 16, saguão da Lorenz SysTech | 35 m | 11,2 m | 33% |
+| Missão 15, saguão da Lorenz SysTech | 35 m | 11,2 m | 33% |
 | Missão 17, terminal Spaceflight | nenhum | 20,0 m | 65% |
 
 O espaço em si não é mais apertado: a área andável da navmesh até 12 m de caminhada é parecida nos dois grupos
@@ -365,8 +365,8 @@ missões do jogo ocupam duas internas cada (nomes como aparecem no jogo em portu
 | 12 A Solução Sintética | M16_RETURN_TO_MHQ |
 | 13 Consulta | M21_GET_ACROSS_TO_MUTHER, M22_ALL_FATHER_CORE |
 | 14 A Descida | M25_ROCK_BOTTOM |
-| 15 A Mensagem | M27_ANESIDORA |
-| 16 Transmissão | M29_PLAN_B, M30_CALLING_ALL_TORRENS |
+| 15 A Mensagem | M27_ANESIDORA, M29_PLAN_B |
+| 16 Transmissão | M30_CALLING_ALL_TORRENS |
 | 17 Desolação | M32_RACE_TO_FREE_THE_TORRENS |
 | 18 Um Futuro de Todos | M33_SHOWDOWN |
 | 19 Isolamento | M34_EPILOGUE |

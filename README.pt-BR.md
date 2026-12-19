@@ -69,7 +69,7 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 
 ## Destaques
 
-- **Acabou a tarefa tranquila.** Trechos novos com o Alien nas Missões 10, 16 e 17, e um Alien bem mais ativo
+- **Acabou a tarefa tranquila.** Trechos novos com o Alien nas Missões 10, 15 e 17, e um Alien bem mais ativo
   na Missão 7. São justamente as partes calmas da história que ele passa a visitar.
 - **Parece do jogo.** Cada Alien começa com um evento da história (a energia voltando, uma porta abrindo, a
   estação tremendo) e usa o módulo de alien de bastidor do próprio jogo, o mesmo do Alien ambiente. Você ouve ele
@@ -95,14 +95,14 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 ## Onde o Alien aparece
 
 <p align="center">
-  <img src="assets/where.pt-BR.svg" alt="Missões 1 a 19 em linha. Missão 7: o Alien existente fica mais ativo. Missões 10, 16 e 17: trechos novos com o Alien." width="100%">
+  <img src="assets/where.pt-BR.svg" alt="Missões 1 a 19 em linha. Missão 7: o Alien existente fica mais ativo. Missões 10, 15 e 17: trechos novos com o Alien." width="100%">
 </p>
 
 | Missão | Onde | O que acontece | Fôlego | Quando ele vai embora |
 |---|---|---|---|---|
-| **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você. Se eles já estiverem mortos, ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 60 s | Quando o script da própria missão manda |
+| **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você ou ouvem o Alien primeiro; só um sobrevivente morto antes cancela a cena, e aí ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 60 s | Quando o script da própria missão manda |
 | **10 · A Armadilha** | Seegson Galleria → trânsito | Entra nos dutos quando você é mandado para o trem, e espreita enquanto você espera por ele. | 60 s / 60 s | Com a viagem de trem |
-| **16 · Transmissão** | Tech Hub | Espreita nos dutos durante todo o caminho até a torre de comunicações. | 60 s / 60 s | Quando você sai da área |
+| **15 · A Mensagem** | Saguão da Lorenz SysTech, o último trecho da missão | Espreita nos dutos durante todo o caminho até o elevador da torre de comunicações. | 60 s / 60 s | Quando você pega o elevador |
 | **17 · Desolação** | Terminal Spaceflight | Entra nos dutos com o primeiro tremor, enquanto a estação desmorona. | 60 s / 60 s | Quando você sai da área |
 
 **Fôlego:** quanto tempo o Alien pode ficar fora dos dutos (depois de descer, ou caçando) antes de ser mandado de
@@ -123,7 +123,7 @@ trem chegar.
 | 8 (San Cristobal, Galleria) | Personagens da história por todo lado: a Taylor ferida e o Samuels, sobreviventes, os bandidos na estação do trem. No teste, um Alien ali quebrou as cenas e as conversas deles. Versões antes da 0.2.0 final mexiam nela; o instalador devolve o original. |
 | 9 (LV-426) | Uma sequência à parte, em outro lugar. |
 | 11–14 (até o ninho) | Na história, o Alien acabou de ser expulso da estação. Trazer ele de volta antes estragaria o que você encontra no reator. |
-| 15 (Anesidora) | Interior de nave, sem a rede de dutos que o Alien de bastidor precisa. |
+| 15 (a Anesidora) | Interior de nave, sem a rede de dutos que o Alien de bastidor precisa. A caminhada até a torre de comunicações que fecha a missão tem Alien (veja acima). |
 | Todas as outras | O jogo original já dá esse espaço ao Alien. |
 
 ## Regras de design
@@ -162,7 +162,7 @@ configs de IA BACKSTAGEALERT ou BACKSTAGEHOLD. Também cuida do recuo, do despaw
 
 O HyperActive Alien usa esse arquétipo de dois jeitos:
 
-- **Aliens novos (Missões 10, 16, 17).** Uma instância desse arquétipo é adicionada ao composite da missão, num
+- **Aliens novos (Missões 10, 15, 17).** Uma instância desse arquétipo é adicionada ao composite da missão, num
   ponto de spawn que o script ambiente da própria fase já usa. Eventos da história que já existem são ligados às
   entradas dela: `activate` (espreitar), `CancelWithdraw` (caçar) e `withdraw_despawn` (ir embora). Os próprios
   eventos da história também carregam o banco de som `Alien` do jogo, como fazem as missões feitas com Alien. Sem
@@ -279,8 +279,8 @@ Não há nada para configurar. Jogue normalmente. Cada Alien aparece quando a hi
 
 - **O aviso é o som.** Todo Alien novo chega nos dutos com o som de spawn de bastidor do próprio jogo. Daí em
   diante valem as regras de sempre: detector de movimento, barulho, esconderijo.
-- **Jeito mais rápido de ver:** *Carregar jogo* → o início da **Missão 16 (Transmissão)**. O Alien está nos
-  dutos do Tech Hub desde o começo: vá em direção à torre de comunicações e escute.
+- **Jeito mais rápido de ver:** *Carregar jogo* → o início da **Missão 10 (A Armadilha)**. Quando Waits e Marlow
+  terminam de conversar e você é mandado para o trem, o Alien entra nos dutos da Galleria: escute.
 - **Não consegue despistar?** Saia da linha de visão e fique quieto. Depois do tempo dele fora dos dutos ele volta
   para dentro e fica lá por cerca de um minuto. É a sua janela para seguir em frente, então aproveite.
 - **Saves.** O mod não mexe nos saves. As mudanças começam no momento da história de cada uma, então um save

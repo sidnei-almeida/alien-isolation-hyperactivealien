@@ -247,16 +247,16 @@ scripts' own `VariableString` uses it) and the archetype's `true`.
 |---|---|---|
 | `M11_PT01` (Mission 7) | yes, `SoundLoadBank_3` on `MissionStart` | unchanged |
 | `M14_PT01` (Mission 10) | no | `SetPlayerInventory.on_allowed`, `GetToTransit.on_delay_finished` |
-| `M29_PT_04` (Mission 16) | no (it loads no banks at all) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
+| `M29_PT_04` (Mission 15) | no (it loads no banks at all) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
 | `M32_PT03` (Mission 17) | no | `StartMission.StartMission`, `PlayerTriggerBox_6.on_entered` |
 
 Mission 8 stayed mute even with the bank requested, and it isn't for lack of sound memory: its banks plus `Alien`
 come to 8.6 MB, and vanilla missions load as much (the hospital, `M09_PT02`: 8.7 MB; Mission 7: 8.4 MB). The
-stretches the mod keeps load less: Mission 10 4.8 MB, Mission 16 4.3 MB, Mission 17 6.9 MB.
+stretches the mod keeps load less: Mission 10 4.8 MB, Mission 15 4.3 MB, Mission 17 6.9 MB.
 
 The bank holds the creature only: vocals, breathing, footsteps, vents, kills (550 sounds, 52 events, no music
 objects). The score is in the music-set banks `MS_1`…`MS_10`, played by a `MusicController` in the mission:
-Missions 10 and 17 have both (`MS_4`, `MS_9`), Mission 16's Tech Hub stretch has neither and stays without score.
+Missions 10 and 17 have both (`MS_4`, `MS_9`), Mission 15's Tech Hub stretch has neither and stays without score.
 
 ## The breather
 
@@ -271,7 +271,7 @@ lockers on the same floor):
 | Mission 7 Seegson Synthetics | none | 10.5 m | 32% |
 | Mission 8 San Cristobal transit (dropped) | 9.9 m | 28.4 m | 23% |
 | Mission 8 / 10 Galleria | none | 14–17 m | 41–60% |
-| Mission 16 Lorenz SysTech lobby | 35 m | 11.2 m | 33% |
+| Mission 15 Lorenz SysTech lobby | 35 m | 11.2 m | 33% |
 | Mission 17 Spaceflight terminal | none | 20.0 m | 65% |
 
 The space itself is no tighter: the walkable navmesh within 12 m of walking is about the same in both groups
@@ -357,8 +357,8 @@ game missions span two internal ones:
 | 12 A Synthetic Solution | M16_RETURN_TO_MHQ |
 | 13 Consultation | M21_GET_ACROSS_TO_MUTHER, M22_ALL_FATHER_CORE |
 | 14 The Descent | M25_ROCK_BOTTOM |
-| 15 The Message | M27_ANESIDORA |
-| 16 Transmission | M29_PLAN_B, M30_CALLING_ALL_TORRENS |
+| 15 The Message | M27_ANESIDORA, M29_PLAN_B |
+| 16 Transmission | M30_CALLING_ALL_TORRENS |
 | 17 Desolation | M32_RACE_TO_FREE_THE_TORRENS |
 | 18 Tomorrow, Together | M33_SHOWDOWN |
 | 19 Isolation | M34_EPILOGUE |

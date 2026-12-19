@@ -10,7 +10,7 @@
   hiding it from the bandits took it off the motion tracker. So the mod no longer changes SCI_HUB, and the walk to the Marshal Bureau (Galleria) has no Alien
   either. The rule now: never where story characters are around or talking.
 - **You can hear it now.** The Alien's sounds are in a sound bank the game only loads in missions written with an
-  Alien, so the new Aliens in Missions 10, 16 and 17 were mute. Each of those missions now loads it alongside its
+  Alien, so the new Aliens in Missions 10, 15 and 17 were mute. Each of those missions now loads it alongside its
   own sounds, the same way, and again when the Alien is called, so a save made before installing works too.
   Mission 7 already loaded it.
 - **Always a way to lose it.** Many of the mod's stretches were built without the Alien and have few hiding
@@ -61,7 +61,8 @@ First public version, on `main` (no GitHub release).
   leaves close to it.
 - **Mission 10 (The Trap):** a new Alien gets into the vents on the way to the tram and hunts once you reach the
   transit station.
-- **Mission 16 (Transmission):** a new Alien lurks in the Tech Hub vents on the way to the comms tower.
+- **Mission 15 (The Message):** a new Alien lurks in the Tech Hub vents on the way to the comms tower. (0.1.0 called
+  this Mission 16: the stretch ends Mission 15, and Mission 16 starts up in the comms tower.)
 - **Mission 17 (Desolation):** a new Alien gets into the Spaceflight terminal vents with the first quake.
 - Every new Alien is the game's own backstage-alien module (BACKSTAGEPLAYERDETECTION) with the vanilla spawn
   sound and the BACKSTAGEALERT config. No visible change to the HUD or UI.

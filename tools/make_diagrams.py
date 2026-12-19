@@ -57,7 +57,7 @@ L = {
   'spots': [
     (7, 'Seegson Synthetics', ['Working Joe storage area:', 'comes down much more often;', 'the abduction scene always', 'plays, then it hunts for a', 'minute and climbs back in']),
     (10, 'The Trap', ['Galleria, on the way to the', 'tram: lurks in the vents', 'until the tram arrives']),
-    (16, 'Transmission', ['Tech Hub, on the way to the', 'comms tower: lurks in the', 'vents for the whole walk']),
+    (15, 'The Message', ['Lorenz SysTech, the last', 'stretch: lurks in the vents', 'all the way to the comms', 'tower lift']),
     (17, 'Desolation', ['Spaceflight terminal while', 'the station falls apart:', 'enters the vents at the', 'first quake']),
   ],
  },
@@ -78,7 +78,7 @@ L = {
   'spots': [
     (7, 'Sint\u00e9ticos Seegson', ['dep\u00f3sito do Working Joe:', 'desce com muito mais', 'frequ\u00eancia; a cena do rapto', 'sempre acontece, e depois', 'ele ca\u00e7a por um minuto']),
     (10, 'A Armadilha', ['Galleria, a caminho do', 'trem: espreita nos dutos', 'at\u00e9 o trem chegar']),
-    (16, 'Transmiss\u00e3o', ['Tech Hub, a caminho da torre', 'de comunica\u00e7\u00f5es: espreita', 'nos dutos o trajeto inteiro']),
+    (15, 'A Mensagem', ['Lorenz SysTech, o \u00faltimo', 'trecho: espreita nos dutos', 'at\u00e9 o elevador da torre', 'de comunica\u00e7\u00f5es']),
     (17, 'Desola\u00e7\u00e3o', ['terminal Spaceflight com a', 'esta\u00e7\u00e3o desabando: entra', 'nos dutos no primeiro', 'tremor']),
   ],
  },
