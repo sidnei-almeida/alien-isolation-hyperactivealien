@@ -68,8 +68,8 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 
 ## Highlights
 
-- **No more safe errands.** New Alien stretches in Missions 10, 15 and 17, and a much more active Alien in
-  Mission 7. The quiet parts of the story are the ones it now visits.
+- **No more safe errands.** New Alien stretches in Missions 10, 15 and 17, a much more active Alien in
+  Mission 7, and in Mission 5 it comes back sooner after taking Dr Kuhlman. The quiet parts of the story are the ones it now visits.
 - **Feels like the game.** Each Alien is started by a story event (power coming back, a door opening, the station
   shaking) and uses the game's own backstage-alien module, the same one its ambient Alien uses. You hear it in the
   vents with the vanilla spawn sound before anything happens.
@@ -82,7 +82,7 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
   again. Get out of sight, keep quiet, and it goes. Not for long, though.
 - **Nothing on screen changes.** No new HUD, text, markers or objectives. A viewer can't tell the game is modded
   until the Alien drops out of a vent where it never used to.
-- **Plays well with your mods.** It patches four level script files and nothing else. Bay's Overhaul and other AI
+- **Plays well with your mods.** It patches five level script files and nothing else. Bay's Overhaul and other AI
   tuning mods apply to these Aliens too. Files changed by another mod are detected and left alone.
 - **Safe install, clean uninstall.** The data is 33 KB of byte patches, checked by SHA-256 before and after. The
   uninstall restores the original files byte for byte. Files are edited in place, so mod-manager hardlinks keep
@@ -94,11 +94,12 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 ## Where the Alien shows up
 
 <p align="center">
-  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Mission 7: the existing Alien is more active. Missions 10, 15 and 17: new Alien stretches." width="100%">
+  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Missions 5 and 7: the existing Alien is more active. Missions 10, 15 and 17: new Alien stretches." width="100%">
 </p>
 
 | Mission | Where | What happens | Breather | When it leaves |
 |---|---|---|---|---|
+| **5 · The Quarantine** | Hospital, after Dr Kuhlman's death | The Alien that's already there switches from the hospital's *MILD* setting to the game's *MODERATE* once it has taken Kuhlman. It comes back out of the vents sooner (9–40 s instead of 17–60 s with the recommended tuning) and stops keeping its distance from you and the lift. The reveal and the scene themselves are untouched. | — (the game's own Alien) | With the lift, at the end of the mission |
 | **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you or hear the Alien first; only a survivor dying beforehand cancels it, and then it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 60 s | When the mission's own script says so |
 | **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram, and lurks while you wait for it. | 60 s / 60 s | With the tram ride |
 | **15 · The Message** | Lorenz SysTech lobby, the mission's last stretch | Lurks in the vents for the whole walk to the comms tower lift. | 60 s / 60 s | When you take the lift |
@@ -162,6 +163,8 @@ HyperActive Alien uses it in two ways:
   composite, at a spawn point the level's own ambient script already uses. Existing story events are wired to its
   inputs: `activate` (lurk), `CancelWithdraw` (hunt) and `withdraw_despawn` (leave). The story's own events also
   load the game's `Alien` sound bank, the way missions written with an Alien do. Without it the Alien is mute.
+- **Mission 5.** One `NPC_AlienConfig` (*MODERATE*, a config the level already names) is added to
+  `M09_GET_INTO_HOSPITAL`. The bind that already sends the Alien into the vent with Kuhlman fires it.
 - **Mission 7.** Five existing links in `M11_SAVING_KANE` are retargeted to different inputs of the Alien that's
   already there (24 bytes in place).
 - **The breather, on all four.** Two of the game's `TriggerDelay` timers per Alien. The archetype's
@@ -236,10 +239,10 @@ With options:
    `libraryfolders.vdf` on Windows, and the native, Flatpak and Snap Steam folders plus `libraryfolders.vdf` on
    Linux. If the game isn't there, **a folder picker opens**: the standard folder dialog on Windows, zenity or
    kdialog on Linux, or a prompt in the terminal. You can pick the game folder or `AI.exe` itself.
-2. **Get the patch data**, 33 KB from this repository. When run from a clone or a downloaded ZIP, they use the
+2. **Get the patch data**, 49 KB from this repository. When run from a clone or a downloaded ZIP, they use the
    bundled `patches/` folder and need no internet.
-3. **Check each of the five level files** (`COMMANDS.PAK` of SCI_ANDROIDLAB, SCI_HUB, HAB_SHOPPINGCENTRE,
-   TECH_HUB and HAB_AIRPORT) by SHA-256:
+3. **Check each of the six level files** (`COMMANDS.PAK` of SCI_HOSPITALUPPER, SCI_ANDROIDLAB, SCI_HUB,
+   HAB_SHOPPINGCENTRE, TECH_HUB and HAB_AIRPORT) by SHA-256:
    - **original:** patched in place, then checked again. If the result isn't exactly right, the original is put
      back and the level is reported.
    - **already HyperActive:** left as is.
@@ -302,7 +305,7 @@ files** also removes the mod. Keep in mind it also reverts every other mod that 
 | *Alien: Isolation is running* | Close the game (on Linux, wait for Proton to exit) and run it again. |
 | *this COMMANDS.PAK is not the one HyperActive Alien was made for* | Another mod changed that level's script, or the game files differ from Steam's. Remove the other mod or verify the game files, then install again. The other levels work regardless. |
 | *patch failed, original restored* / access denied (Windows) | The file couldn't be written. Run PowerShell as administrator if the game is under `Program Files`. |
-| The Alien never shows up | Run with `--status` / `-Status` to confirm the four levels say *installed* (SCI_HUB says *original*: Mission 8 is no longer part of the mod). Remember the stretch starts at its story moment, and a mid-stretch save may skip it. |
+| The Alien never shows up | Run with `--status` / `-Status` to confirm the five levels say *installed* (SCI_HUB says *original*: Mission 8 is no longer part of the mod). Remember the stretch starts at its story moment, and a mid-stretch save may skip it. |
 | The game updated or Steam verified the files | The mod is gone along with the changes. Run the installer again. |
 | *an older HyperActive Alien version* (status) | Run the installer again: it updates those levels in place. |
 | Windows: *running scripts is disabled* | That only affects running a downloaded `.ps1` file. Use the `irm … \| iex` line, or `powershell -ExecutionPolicy Bypass -File .\install.ps1`. |
@@ -342,6 +345,7 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
 |---|---|
 | `patches/` | What the installers apply: `manifest.tsv` (sizes and SHA-256 of each file before and after), `<LEVEL>.edits`, `<LEVEL>.tail`, and `history.tsv` (older versions they can update) |
 | `tools/hyperactive.py` | The plan: which Alien goes where, which story events start, send out and withdraw it, and each one's breather |
+| `tools/m09.py` | Mission 5: the Alien's config after Kuhlman |
 | `tools/m11.py` | The five Mission 7 link retargets |
 | `tools/pakedit.py` | Adds entities, parameters and links to a composite by appending tables |
 | `tools/pak2.py`, `tools/sg.py` | `COMMANDS.PAK` reader, ShortGuid hash |
@@ -369,7 +373,7 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
 
 HyperActive Alien is an unofficial fan modification. It is not affiliated with or endorsed by SEGA, Creative
 Assembly or 20th Century Studios. Alien: Isolation and all related marks belong to their respective owners. No
-game files are distributed: the patches are 33 KB of edits to four level scripts, applied to your own copy.
+game files are distributed: the patches are 49 KB of edits to five level scripts, applied to your own copy.
 
 ## License
 

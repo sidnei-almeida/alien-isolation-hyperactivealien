@@ -15,8 +15,8 @@
 <text x="180.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">3</text>
 <circle cx="240.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
 <text x="240.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">4</text>
-<circle cx="300.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
-<text x="300.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">5</text>
+<circle cx="300.0" cy="120" r="15" fill="#e3c86b" stroke="#8ee36b" stroke-width="2"/>
+<text x="300.0" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#0b120d">5</text>
 <circle cx="360.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
 <text x="360.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">6</text>
 <circle cx="420.0" cy="120" r="15" fill="#e3c86b" stroke="#8ee36b" stroke-width="2"/>
@@ -46,38 +46,45 @@
 <circle cx="1140.0" cy="120" r="9" fill="#131c16" stroke="#2f5c39" stroke-width="2"/>
 <text x="1140.0" y="102" text-anchor="middle" font-size="13" font-weight="normal" fill="#5f7d66">19</text>
 <text x="30" y="76" text-anchor="start" font-size="14" font-weight="normal" fill="#5f7d66">Missão</text>
-<path d="M 420.0 137 L 420.0 170 L 155.0 190 L 155.0 226" fill="none" stroke="#e3c86b" stroke-width="2" opacity="0.7"/>
-<rect x="30.0" y="230" width="250" height="216" rx="10" fill="#131c16" stroke="#e3c86b" stroke-width="2"/>
-<text x="155.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#e3c86b">Missão 7</text>
-<text x="155.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Sintéticos Seegson</text>
-<text x="155.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">depósito do Working Joe:</text>
-<text x="155.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">desce com muito mais</text>
-<text x="155.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">frequência; a cena do rapto</text>
-<text x="155.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">sempre acontece, e depois</text>
-<text x="155.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">ele caça por um minuto</text>
-<path d="M 600.0 137 L 600.0 170 L 451.7 190 L 451.7 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
-<rect x="326.7" y="230" width="250" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
-<text x="451.6666666666667" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 10</text>
-<text x="451.6666666666667" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Armadilha</text>
-<text x="451.6666666666667" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Galleria, a caminho do</text>
-<text x="451.6666666666667" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trem: espreita nos dutos</text>
-<text x="451.6666666666667" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">até o trem chegar</text>
-<path d="M 900.0 137 L 900.0 170 L 748.3 190 L 748.3 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
-<rect x="623.3" y="230" width="250" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
-<text x="748.3333333333334" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 15</text>
-<text x="748.3333333333334" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Mensagem</text>
-<text x="748.3333333333334" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Lorenz SysTech, o último</text>
-<text x="748.3333333333334" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trecho: espreita nos dutos</text>
-<text x="748.3333333333334" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">até o elevador da torre</text>
-<text x="748.3333333333334" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">de comunicações</text>
-<path d="M 1020.0 137 L 1020.0 170 L 1045.0 190 L 1045.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
-<rect x="920.0" y="230" width="250" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
-<text x="1045.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 17</text>
-<text x="1045.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Desolação</text>
-<text x="1045.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">terminal Spaceflight com a</text>
-<text x="1045.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">estação desabando: entra</text>
-<text x="1045.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">nos dutos no primeiro</text>
-<text x="1045.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">tremor</text>
+<path d="M 300.0 137 L 300.0 170 L 137.5 190 L 137.5 226" fill="none" stroke="#e3c86b" stroke-width="2" opacity="0.7"/>
+<rect x="30.0" y="230" width="215" height="216" rx="10" fill="#131c16" stroke="#e3c86b" stroke-width="2"/>
+<text x="137.5" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#e3c86b">Missão 5</text>
+<text x="137.5" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Quarentena</text>
+<text x="137.5" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">hospital: depois de levar</text>
+<text x="137.5" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">o Dr. Kuhlman ele volta</text>
+<text x="137.5" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">dos dutos mais cedo</text>
+<path d="M 420.0 137 L 420.0 170 L 368.8 190 L 368.8 226" fill="none" stroke="#e3c86b" stroke-width="2" opacity="0.7"/>
+<rect x="261.2" y="230" width="215" height="216" rx="10" fill="#131c16" stroke="#e3c86b" stroke-width="2"/>
+<text x="368.75" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#e3c86b">Missão 7</text>
+<text x="368.75" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Sintéticos Seegson</text>
+<text x="368.75" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">depósito do Working Joe:</text>
+<text x="368.75" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">desce com muito mais</text>
+<text x="368.75" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">frequência; a cena do rapto</text>
+<text x="368.75" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">sempre acontece, e depois</text>
+<text x="368.75" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">ele caça por um minuto</text>
+<path d="M 600.0 137 L 600.0 170 L 600.0 190 L 600.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="492.5" y="230" width="215" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="600.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 10</text>
+<text x="600.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Armadilha</text>
+<text x="600.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Galleria, a caminho do</text>
+<text x="600.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trem: espreita nos dutos</text>
+<text x="600.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">até o trem chegar</text>
+<path d="M 900.0 137 L 900.0 170 L 831.2 190 L 831.2 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="723.8" y="230" width="215" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="831.25" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 15</text>
+<text x="831.25" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Mensagem</text>
+<text x="831.25" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Lorenz SysTech, o último</text>
+<text x="831.25" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trecho: espreita nos dutos</text>
+<text x="831.25" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">até o elevador da torre</text>
+<text x="831.25" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">de comunicações</text>
+<path d="M 1020.0 137 L 1020.0 170 L 1062.5 190 L 1062.5 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
+<rect x="955.0" y="230" width="215" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
+<text x="1062.5" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 17</text>
+<text x="1062.5" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">Desolação</text>
+<text x="1062.5" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">terminal Spaceflight com a</text>
+<text x="1062.5" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">estação desabando: entra</text>
+<text x="1062.5" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">nos dutos no primeiro</text>
+<text x="1062.5" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">tremor</text>
 <circle cx="380" cy="495" r="8" fill="#8ee36b"/>
 <text x="396" y="500" text-anchor="start" font-size="15" font-weight="normal" fill="#9fb3a5">alien novo (HyperActive)</text>
 <circle cx="680" cy="495" r="8" fill="#e3c86b"/>

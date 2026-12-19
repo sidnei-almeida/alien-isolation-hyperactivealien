@@ -9,6 +9,7 @@ from xml.sax.saxutils import escape
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets')
 FONT = 'Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif'
 BG0, BG1 = '#0b120d', '#101a13'
+EXISTING = (5, 7)   # missions whose own Alien the mod makes more active (drawn in the warning colour)
 BOX, EDGE, EDGE_HI = '#131c16', '#2f5c39', '#8ee36b'
 TXT, SUB, DIM = '#e6efe8', '#9fb3a5', '#5f7d66'
 WARN = '#e3c86b'
@@ -55,6 +56,7 @@ L = {
   'legend_new': 'new alien (HyperActive)',
   'legend_fix': 'existing alien made more active',
   'spots': [
+    (5, 'The Quarantine', ['Hospital: once it has taken', 'Dr Kuhlman it comes back', 'out of the vents sooner']),
     (7, 'Seegson Synthetics', ['Working Joe storage area:', 'comes down much more often;', 'the abduction scene always', 'plays, then it hunts for a', 'minute and climbs back in']),
     (10, 'The Trap', ['Galleria, on the way to the', 'tram: lurks in the vents', 'until the tram arrives']),
     (15, 'The Message', ['Lorenz SysTech, the last', 'stretch: lurks in the vents', 'all the way to the comms', 'tower lift']),
@@ -76,6 +78,7 @@ L = {
   'legend_new': 'alien novo (HyperActive)',
   'legend_fix': 'alien existente mais ativo',
   'spots': [
+    (5, 'A Quarentena', ['hospital: depois de levar', 'o Dr. Kuhlman ele volta', 'dos dutos mais cedo']),
     (7, 'Sint\u00e9ticos Seegson', ['dep\u00f3sito do Working Joe:', 'desce com muito mais', 'frequ\u00eancia; a cena do rapto', 'sempre acontece, e depois', 'ele ca\u00e7a por um minuto']),
     (10, 'A Armadilha', ['Galleria, a caminho do', 'trem: espreita nos dutos', 'at\u00e9 o trem chegar']),
     (15, 'A Mensagem', ['Lorenz SysTech, o \u00faltimo', 'trecho: espreita nos dutos', 'at\u00e9 o elevador da torre', 'de comunica\u00e7\u00f5es']),
@@ -123,7 +126,7 @@ def where(lang):
         x = x0 + (m - 1) * step
         on = m in spots
         r = 15 if on else 9
-        fill = EDGE_HI if on and m != 7 else (WARN if m == 7 else BOX)
+        fill = EDGE_HI if on and m not in EXISTING else (WARN if m in EXISTING else BOX)
         o.append(f'<circle cx="{x:.1f}" cy="{sy}" r="{r}" fill="{fill}" stroke="{EDGE_HI if on else EDGE}" stroke-width="2"/>')
         o.append(text(x, sy + 5 if on else sy - 18, str(m), 14 if on else 13, BG0 if on else DIM, '700' if on else 'normal'))
     o.append(text(x0 - 30, sy - 44, t['mission'], 14, DIM, anchor='start'))
@@ -134,7 +137,7 @@ def where(lang):
     for i, (m, name, lines) in enumerate(t['spots']):
         cx = 30 + i * (cw + gap)
         mx = x0 + (m - 1) * step
-        col = WARN if m == 7 else EDGE_HI
+        col = WARN if m in EXISTING else EDGE_HI
         o.append(f'<path d="M {mx:.1f} {sy + 17} L {mx:.1f} {sy + 50} L {cx + cw / 2:.1f} {cy - 40} L {cx + cw / 2:.1f} {cy - 4}" '
                  f'fill="none" stroke="{col}" stroke-width="2" opacity="0.7"/>')
         o.append(f'<rect x="{cx:.1f}" y="{cy}" width="{cw}" height="{ch}" rx="10" fill="{BOX}" stroke="{col}" stroke-width="2"/>')

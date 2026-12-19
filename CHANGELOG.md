@@ -20,6 +20,10 @@
   before it lurks again, as short as the quick vent times the mod was designed with (30–60 s), so it's a breather,
   not a break. A hunt started by the story counts as time out. The breather never brings back an Alien the story
   sent away, and never cancels a hunt the story started.
+- **Mission 5 (The Quarantine): it comes back sooner after Dr Kuhlman.** The hospital's Alien runs the game's MILD
+  setting, which keeps it in the vents for 17–60 s and well away from you and your objective, so after it took
+  Kuhlman it hardly came back before you reached the lift. Once it has taken him it now runs MODERATE (9–40 s,
+  closer). The reveal and the scene are untouched. SCI_HOSPITALUPPER is a new level for the installers.
 - **Mission 7: the abduction scene plays again.** It also gave up when the survivors sensed the Alien first, and
   the Alien, following you through the vents, crawled right over them before you reached the door. Now only a
   survivor killed beforehand cancels it.

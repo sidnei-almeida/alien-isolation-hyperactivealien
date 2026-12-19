@@ -5,7 +5,8 @@
 
 1. Reads each level's COMMANDS.PAK from the game. If HyperActive Alien is installed, the original is rebuilt in
    memory from the current patches first; any other content is refused (restore it with Steam's "Verify integrity").
-2. Applies the changes: tools/m11.py (SCI_ANDROIDLAB only), then tools/hyperactive.py.
+2. Applies the changes: tools/m09.py (SCI_HOSPITALUPPER, nothing else), tools/m11.py (SCI_ANDROIDLAB only), then
+   tools/hyperactive.py.
 3. Checks every result with tools/validate.py.
 4. Writes patches/ (manifest.tsv, history.tsv, *.edits, *.tail) with tools/make_patches.py, keeping older versions
    recognisable (history.tsv) and restorable (their edited bytes stay in *.edits).
@@ -19,7 +20,7 @@ ROOT = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 from common import find_game, level_pak
 
-LEVELS = ['SCI_ANDROIDLAB', 'SCI_HUB', 'HAB_SHOPPINGCENTRE', 'TECH_HUB', 'HAB_AIRPORT']
+LEVELS = ['SCI_HOSPITALUPPER', 'SCI_ANDROIDLAB', 'SCI_HUB', 'HAB_SHOPPINGCENTRE', 'TECH_HUB', 'HAB_AIRPORT']
 # Levels older versions changed and this one leaves original (Mission 8, San Cristobal: story characters and their
 # conversations all over it). They stay in the manifest with patched = original, so the installers put back the
 # original over an older version.
@@ -74,10 +75,13 @@ def main():
             if level in RETIRED:
                 shutil.copyfile(van, out); print(f'{level}: retired, the original file')
                 pairs += [level, van, out]; continue
-            if level == 'SCI_ANDROIDLAB':
-                base = os.path.join(work, level + '.m11')
-                shutil.copyfile(van, base); run(os.path.join(TOOLS, 'm11.py'), base, '--apply')
-            print(run(os.path.join(TOOLS, 'hyperactive.py'), level, base, out), end='')
+            if level == 'SCI_HOSPITALUPPER':
+                print(run(os.path.join(TOOLS, 'm09.py'), van, out), end='')
+            else:
+                if level == 'SCI_ANDROIDLAB':
+                    base = os.path.join(work, level + '.m11')
+                    shutil.copyfile(van, base); run(os.path.join(TOOLS, 'm11.py'), base, '--apply')
+                print(run(os.path.join(TOOLS, 'hyperactive.py'), level, base, out), end='')
             print(f'{level}: {run(os.path.join(TOOLS, "validate.py"), van, out).strip()}')
             pairs += [level, van, out]
         keep = []

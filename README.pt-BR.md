@@ -69,8 +69,8 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 
 ## Destaques
 
-- **Acabou a tarefa tranquila.** Trechos novos com o Alien nas Missões 10, 15 e 17, e um Alien bem mais ativo
-  na Missão 7. São justamente as partes calmas da história que ele passa a visitar.
+- **Acabou a tarefa tranquila.** Trechos novos com o Alien nas Missões 10, 15 e 17, um Alien bem mais ativo
+  na Missão 7, e na Missão 5 ele volta mais cedo depois de levar o Dr. Kuhlman. São justamente as partes calmas da história que ele passa a visitar.
 - **Parece do jogo.** Cada Alien começa com um evento da história (a energia voltando, uma porta abrindo, a
   estação tremendo) e usa o módulo de alien de bastidor do próprio jogo, o mesmo do Alien ambiente. Você ouve ele
   nos dutos com o som de spawn original antes de qualquer coisa acontecer.
@@ -83,7 +83,7 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
   sair de novo. Saia da vista dele, fique quieto, e ele vai embora. Mas não por muito tempo.
 - **Nada muda na tela.** Nenhum HUD, texto, marcador ou objetivo novo. Quem assiste não percebe que o jogo tem
   mod até o Alien sair de um duto onde nunca saía.
-- **Convive com seus mods.** Altera quatro arquivos de script de fase e mais nada. O Bay's Overhaul e outros mods
+- **Convive com seus mods.** Altera cinco arquivos de script de fase e mais nada. O Bay's Overhaul e outros mods
   de IA valem para esses Aliens também. Arquivos alterados por outro mod são detectados e deixados em paz.
 - **Instalação segura, desinstalação limpa.** São 33 KB de patches de bytes, conferidos por SHA-256 antes e
   depois. A desinstalação devolve os arquivos originais byte por byte. Os arquivos são editados no lugar, então
@@ -95,11 +95,12 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 ## Onde o Alien aparece
 
 <p align="center">
-  <img src="assets/where.pt-BR.svg" alt="Missões 1 a 19 em linha. Missão 7: o Alien existente fica mais ativo. Missões 10, 15 e 17: trechos novos com o Alien." width="100%">
+  <img src="assets/where.pt-BR.svg" alt="Missões 1 a 19 em linha. Missões 5 e 7: o Alien existente fica mais ativo. Missões 10, 15 e 17: trechos novos com o Alien." width="100%">
 </p>
 
 | Missão | Onde | O que acontece | Fôlego | Quando ele vai embora |
 |---|---|---|---|---|
+| **5 · A Quarentena** | Hospital, depois da morte do Dr. Kuhlman | O Alien que já existe ali troca a configuração *MILD* do hospital pela *MODERATE* do jogo assim que leva o Kuhlman. Ele volta dos dutos mais cedo (9–40 s em vez de 17–60 s com o ajuste recomendado) e para de manter distância de você e do elevador. A revelação e a cena em si não mudam. | — (o Alien do próprio jogo) | Com o elevador, no fim da missão |
 | **7 · Sintéticos Seegson** | Depósito do Working Joe, a cena do rapto | O Alien que já existe ali desce com muito mais frequência. O hack na área do depósito não manda mais ele embora; ele entra no timer de *alerta* do jogo. A cena em que ele arrasta um dos sobreviventes não é mais cancelada quando eles ficam hostis a você ou ouvem o Alien primeiro; só um sobrevivente morto antes cancela a cena, e aí ele sai caçando. Depois da cena ele **caça** em vez de voltar direto para os dutos. | 60 s / 60 s | Quando o script da própria missão manda |
 | **10 · A Armadilha** | Seegson Galleria → trânsito | Entra nos dutos quando você é mandado para o trem, e espreita enquanto você espera por ele. | 60 s / 60 s | Com a viagem de trem |
 | **15 · A Mensagem** | Saguão da Lorenz SysTech, o último trecho da missão | Espreita nos dutos durante todo o caminho até o elevador da torre de comunicações. | 60 s / 60 s | Quando você pega o elevador |
@@ -167,6 +168,8 @@ O HyperActive Alien usa esse arquétipo de dois jeitos:
   entradas dela: `activate` (espreitar), `CancelWithdraw` (caçar) e `withdraw_despawn` (ir embora). Os próprios
   eventos da história também carregam o banco de som `Alien` do jogo, como fazem as missões feitas com Alien. Sem
   ele o Alien fica mudo.
+- **Missão 5.** Um `NPC_AlienConfig` (*MODERATE*, uma configuração que a fase já cita) é adicionado ao
+  `M09_GET_INTO_HOSPITAL`. Quem dispara é o mesmo bind que já manda o Alien para o duto com o Kuhlman.
 - **Missão 7.** Cinco links que já existem em `M11_SAVING_KANE` são redirecionados para outras entradas do
   Alien que já está lá (24 bytes, no lugar).
 - **O fôlego, nos quatro.** Dois timers `TriggerDelay` do próprio jogo por Alien. A saída `exited_backstage` do
@@ -242,9 +245,9 @@ Com opções:
    Linux. Se o jogo não estiver lá, **abre um seletor de pasta**: a janela padrão de escolher pasta no Windows, o
    zenity ou o kdialog no Linux, ou uma pergunta no terminal. Você pode escolher a pasta do jogo ou o próprio
    `AI.exe`.
-2. **Pegam os dados do patch**, 33 KB deste repositório. Quando rodam de um clone ou de um ZIP baixado, usam a
+2. **Pegam os dados do patch**, 49 KB deste repositório. Quando rodam de um clone ou de um ZIP baixado, usam a
    pasta `patches/` que vem junto e não precisam de internet.
-3. **Conferem cada um dos cinco arquivos de fase** (o `COMMANDS.PAK` de SCI_ANDROIDLAB, SCI_HUB,
+3. **Conferem cada um dos seis arquivos de fase** (o `COMMANDS.PAK` de SCI_HOSPITALUPPER, SCI_ANDROIDLAB, SCI_HUB,
    HAB_SHOPPINGCENTRE, TECH_HUB e HAB_AIRPORT) por SHA-256:
    - **original:** aplicam o patch no lugar e conferem de novo. Se o resultado não ficar exatamente certo, o
      original volta e a fase é reportada.
@@ -310,7 +313,7 @@ arquivos do jogo.
 | *Alien: Isolation is running* | Feche o jogo (no Linux, espere o Proton encerrar) e rode de novo. |
 | *this COMMANDS.PAK is not the one HyperActive Alien was made for* | Outro mod alterou o script daquela fase, ou os arquivos do jogo são diferentes dos da Steam. Remova o outro mod ou verifique os arquivos do jogo, depois instale de novo. As outras fases funcionam de qualquer jeito. |
 | *patch failed, original restored* / acesso negado (Windows) | O arquivo não pôde ser gravado. Rode o PowerShell como administrador se o jogo estiver em `Arquivos de Programas`. |
-| O Alien nunca aparece | Rode com `--status` / `-Status` e confira se as quatro fases dizem *installed* (o SCI_HUB diz *original*: a Missão 8 não faz mais parte do mod). O trecho começa no momento da história dele, e um save no meio do trecho pode pular ele. |
+| O Alien nunca aparece | Rode com `--status` / `-Status` e confira se as cinco fases dizem *installed* (o SCI_HUB diz *original*: a Missão 8 não faz mais parte do mod). O trecho começa no momento da história dele, e um save no meio do trecho pode pular ele. |
 | O jogo atualizou ou a Steam verificou os arquivos | O mod saiu junto. Rode o instalador de novo. |
 | *an older HyperActive Alien version* (status) | Rode o instalador de novo: ele atualiza essas fases no lugar. |
 | Windows: *a execução de scripts foi desabilitada* | Isso só afeta rodar um arquivo `.ps1` baixado. Use a linha `irm … \| iex`, ou `powershell -ExecutionPolicy Bypass -File .\install.ps1`. |
@@ -351,6 +354,7 @@ O `COMMANDS.PAK` guarda só hashes de 4 bytes, não nomes. Os nomes vêm do `Res
 |---|---|
 | `patches/` | O que os instaladores aplicam: `manifest.tsv` (tamanho e SHA-256 de cada arquivo antes e depois), `<FASE>.edits`, `<FASE>.tail`, e `history.tsv` (versões antigas que eles atualizam) |
 | `tools/hyperactive.py` | O plano: qual Alien vai onde, quais eventos da história fazem ele espreitar, caçar e ir embora, e o fôlego de cada um |
+| `tools/m09.py` | Missão 5: a configuração do Alien depois do Kuhlman |
 | `tools/m11.py` | Os cinco redirecionamentos de link da Missão 7 |
 | `tools/pakedit.py` | Adiciona entidades, parâmetros e links a um composite acrescentando tabelas |
 | `tools/pak2.py`, `tools/sg.py` | Leitor de `COMMANDS.PAK`, hash ShortGuid |
@@ -378,7 +382,7 @@ O `COMMANDS.PAK` guarda só hashes de 4 bytes, não nomes. Os nomes vêm do `Res
 
 O HyperActive Alien é uma modificação não oficial feita por fã. Não é afiliado nem endossado pela SEGA, Creative
 Assembly ou 20th Century Studios. Alien: Isolation e todas as marcas relacionadas pertencem aos seus donos.
-Nenhum arquivo do jogo é distribuído: os patches são 33 KB de edições em quatro scripts de fase, aplicadas na sua
+Nenhum arquivo do jogo é distribuído: os patches são 49 KB de edições em cinco scripts de fase, aplicadas na sua
 própria cópia.
 
 ## Licença

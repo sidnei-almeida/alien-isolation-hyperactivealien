@@ -14,6 +14,7 @@ only hashes.
 - [The backstage Alien archetype](#the-backstage-alien-archetype)
 - [Ambient Aliens and why some stretches have none](#ambient-aliens-and-why-some-stretches-have-none)
 - [Adding an entity without a full re-serializer](#adding-an-entity-without-a-full-re-serializer)
+- [Mission 5: a config after Kuhlman](#mission-5-a-config-after-kuhlman)
 - [Mission 7: five link retargets](#mission-7-five-link-retargets)
 - [The new Aliens](#the-new-aliens)
 - [The Alien's sound](#the-aliens-sound)
@@ -174,6 +175,19 @@ ids are checked for collisions against every id in the file. Running the build t
 Each new Alien is one `BACKSTAGEPLAYERDETECTION` instance with two parameters: `position` (shared with the ambient
 script's spawn point) and `Force_Spawn_Sound = true` (shared with an existing true bool). It also gets links from
 existing story entities to its `activate`, `CancelWithdraw` and `withdraw_despawn` pins.
+
+## Mission 5: a config after Kuhlman
+
+The hospital (`SCI_HOSPITALUPPER`, `M09_GET_INTO_HOSPITAL\M09_PART_02\M09_PT02`) uses a plain `Xenomorph_NPC_1`,
+not the backstage archetype. `NPC_AlienConfig_1` gives it `MILD` at spawn, and `NPC_AlienConfig_3`/`_4` give it
+`MILD` again after a checkpoint. With the recommended tuning, `MILD` keeps it in the vents for 17–60 s
+(`Vent_Attract_Time`) and 8–29 m from you and 12–29 m from the objective. After Kuhlman the objective is the lift,
+so it hardly came back. `MODERATE` (template `DEFAULT`): 9–40 s, 0–21 m and 8–21 m.
+
+`Dr_Kuhlman_death_scene.kill_kuhlman` → `TriggerBindCharacter_8` (bound to the Alien) → `Logic_Vent_Entrance_1.exit`
+takes it into the vent with Kuhlman. `tools/m09.py` adds one `NPC_AlienConfig` and its `VariableString`
+(`MODERATE`, a string value the file already has) and one more output of that bind. The mission ends at the lift
+(`Logic_LiftUseLeavingNow` → `MissionComplete`, achievement `Mission5`).
 
 ## Mission 7: five link retargets
 

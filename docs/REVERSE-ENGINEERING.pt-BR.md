@@ -14,7 +14,8 @@ O arquivo em si só guarda hashes.
 - [O arquétipo do Alien de bastidor](#o-arquétipo-do-alien-de-bastidor)
 - [Aliens ambientes e por que alguns trechos não têm nenhum](#aliens-ambientes-e-por-que-alguns-trechos-não-têm-nenhum)
 - [Adicionar uma entidade sem reescrever o arquivo inteiro](#adicionar-uma-entidade-sem-reescrever-o-arquivo-inteiro)
-- [Missão 7: quatro links redirecionados](#missão-7-quatro-links-redirecionados)
+- [Missão 5: uma configuração depois do Kuhlman](#missão-5-uma-configuração-depois-do-kuhlman)
+- [Missão 7: cinco links redirecionados](#missão-7-cinco-links-redirecionados)
 - [Os Aliens novos](#os-aliens-novos)
 - [O som do Alien](#o-som-do-alien)
 - [O fôlego](#o-fôlego)
@@ -179,6 +180,19 @@ Cada Alien novo é uma instância de `BACKSTAGEPLAYERDETECTION` com dois parâme
 o ponto de spawn do script ambiente) e `Force_Spawn_Sound = true` (compartilhado com um bool true que já existe).
 Ele também recebe links de entidades da história que já existem para os pinos `activate`, `CancelWithdraw` e
 `withdraw_despawn`.
+
+## Missão 5: uma configuração depois do Kuhlman
+
+O hospital (`SCI_HOSPITALUPPER`, `M09_GET_INTO_HOSPITAL\M09_PART_02\M09_PT02`) usa um `Xenomorph_NPC_1` comum,
+não o arquétipo de bastidor. O `NPC_AlienConfig_1` dá `MILD` a ele ao nascer, e o `NPC_AlienConfig_3`/`_4` dão
+`MILD` de novo depois de um checkpoint. Com o ajuste recomendado, o `MILD` deixa ele nos dutos por 17–60 s
+(`Vent_Attract_Time`) e a 8–29 m de você e 12–29 m do objetivo. Depois do Kuhlman o objetivo é o elevador, então
+ele quase não voltava. `MODERATE` (modelo `DEFAULT`): 9–40 s, 0–21 m e 8–21 m.
+
+`Dr_Kuhlman_death_scene.kill_kuhlman` → `TriggerBindCharacter_8` (preso ao Alien) → `Logic_Vent_Entrance_1.exit`
+leva ele para o duto com o Kuhlman. O `tools/m09.py` adiciona um `NPC_AlienConfig` e o `VariableString` dele
+(`MODERATE`, um valor de texto que o arquivo já tem) e mais uma saída desse bind. A missão termina no elevador
+(`Logic_LiftUseLeavingNow` → `MissionComplete`, conquista `Mission5`).
 
 ## Missão 7: cinco links redirecionados
 
