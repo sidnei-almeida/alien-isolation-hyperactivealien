@@ -180,11 +180,11 @@ o ponto de spawn do script ambiente) e `Force_Spawn_Sound = true` (compartilhado
 Ele também recebe links de entidades da história que já existem para os pinos `activate`, `CancelWithdraw` e
 `withdraw_despawn`.
 
-## Missão 7: quatro links redirecionados
+## Missão 7: cinco links redirecionados
 
 Em `SCRIPT_STORYMISSION\M11_SAVING_KANE\M11_PART_01\M11_PT01` (SCI_ANDROIDLAB), o `BackstagePlayerDetection_1`
-que a missão já tinha ficava quase sempre contido. Quatro registros de link são alterados no lugar (mesmo
-tamanho, 20 bytes no total):
+que a missão já tinha ficava quase sempre contido. Cinco registros de link são alterados no lugar (mesmo
+tamanho, 24 bytes no total):
 
 | # | Link (origem → destino) | Era | Agora | Efeito |
 |---|---|---|---|---|
@@ -192,12 +192,18 @@ tamanho, 20 bytes no total):
 | E2 | `HAM_PLAYER.on_changed` → … | `HUMANS_UNAVAILABLE.set_true` | `Alerted.set_true` | sobreviventes ficando hostis não cancelam mais a cena. `Alerted` já tinha exatamente esse link, então o novo é uma duplicata inofensiva |
 | E3 | `Hacking_Standalone_1` → `BackstagePlayerDetection_1` | `withdraw_despawn` | `SetBackstageAlert` | o hack não manda mais ele embora; ele entra no timer de alerta |
 | E4 | `VariableBool_scene_started.on_disallowed` → … | `HUMANS_UNAVAILABLE.set_true` | `BackstagePlayerDetection_1.CancelWithdraw` | se os sobreviventes já estiverem mortos, ele sai caçando |
+| E5 | `HAM_ALIEN.on_changed` → … | `HUMANS_UNAVAILABLE.set_true` | `Alerted.set_true` | os sobreviventes sentirem o Alien primeiro também não cancela mais a cena. Ele te segue pelos dutos, e no teste no jogo (beta da 0.2.0) passou rastejando bem em cima deles antes de você chegar na porta. `Alerted` também já tinha esse link |
+
+A cena precisa, nesta ordem: os sobreviventes nascidos (`PlayerTriggerBox_37` → `SPAWN_HUMANS`); você cruzar uma
+das duas portas (`PlayerTriggerBox_Trigger_Scene_alien`, `PlayerTriggerBox_31`, um `LogicOnce`); o Alien nascido
+(`TriggerBindCharacter_62` prende ele); `HUMANS_UNAVAILABLE` ainda falso; aí o `ZONE_ALIEN_SCENE` carrega e o
+`Grunt_NPC_Pistol_2` guarda a arma (`CMD_HolsterWeapon_1.success` → `Scene_1.start`). Um sobrevivente morto antes
+disso ainda cancela a cena de vez (`LogicCounter_2` → `VariableBool_scene_started`), e aí o E4 manda o Alien sair.
 
 ## Os Aliens novos
 
 | Fase | Composite da história | Posição de spawn vem de | Espreitar (`activate`) | Caçar (`activate` + `CancelWithdraw`) | Ir embora (`withdraw_despawn`) |
 |---|---|---|---|---|---|
-| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | `AlienSpawnPos1` do ambiente | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `h_BanditsGetsAgressive.on_delay_finished`, `LogicDelay_BanditsRetreat.on_delay_finished` | |
 | HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | `BackstagePlayerDetection` do ambiente | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | `POSM_SpawnPos1` do ambiente | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
 | HAB_AIRPORT | `M32_RACE_TO_FREE_THE_TORRENS\M32_PART_03\M32_PT03` | `AlienSpawnPos1` do ambiente | `PlayerTriggerBox_6.on_entered` | | |
@@ -207,24 +213,25 @@ Onde não há link de "ir embora", a troca de fase encerra o Alien junto com tod
 Missão 10 (ao chegar à plataforma do trem). É um beco sem saída que você não pode deixar até o trem chegar, então
 a caçada saiu.
 
-A Missão 8 mudou depois do teste no jogo. Até os primeiros builds da 0.2.0 o Alien espreitava desde a energia
-reserva (`TerminalPowered`) e ia embora em `Trigger_ReturnToStation`. Ele nunca descia perto do controle do
-trânsito, e ir embora na estação fazia ele nunca aparecer. Enquanto isso, a Taylor fica ferida na plataforma da
-estação desde o início da missão (com uma cutscene pré-renderizada ali) até `ConsoleUsed2ndTime_ActivateTransit`,
-cujo `LogicDelay_TrainIsON.triggered` tira ela e o Samuels do jogo. Então agora o Alien só nasce nesse mesmo evento,
-e fica até a viagem de trem, passando pela chegada dos bandidos (`Trigger_ReturnToStation` cria eles, e o único
-script ali é uma fala de rádio e um objetivo). Nascer executa o recuo de bastidor do arquétipo no
-`finished_spawning`, o que desfaria um `CancelWithdraw` mandado no mesmo instante. Por isso, onde um Alien só nasce
-para caçar, a própria saída `activated` dele também manda o `CancelWithdraw`.
+A Missão 8 (`SCI_HUB` `M12_PT01`, e `HAB_SHOPPINGCENTRE` `M12_PT03` na Galleria) teve Aliens novos até os
+últimos builds beta da 0.2.0 e saiu depois do teste no jogo. O que se aprendeu ali:
 
-O teste seguinte achou o problema oposto. Os quatro bandidos nascem em `Trigger_ReturnToStation` e esperam fora de
-vista (`CMD_Idle`) até você chamar o trem, e o Alien caçando achou e matou todos antes de o jogador encontrar
-eles. Então `Trigger_ReturnToStation` agora manda `force_withdraw_hide` (direto para os dutos: o recuo imediato que
-o `M14_PT02` do TECH_HUB usa), e chamar o trem traz ele de volta. `Suicide_Barriers01.call_succeeded` →
-`LogicDelay_Checkpoint2` → `LogicDelay_BanditsAreComing` traz os bandidos com as lanternas e manda `unhide`. O
-Alien caça quando eles ficam hostis (`NPC_Aggression_Monitor_1.on_aggressive` → `h_BanditsGetsAgressive`) ou
-quando desistem e recuam (`LogicDelay_BanditsRetreat`, 60 s depois de chamar o trem). O trecho da Seegson Galleria
-da mesma missão (`M12_PT03`, a caminhada até o QG dos Marshals) saiu.
+- A Taylor fica ferida na plataforma da estação desde o início da missão (com uma cutscene pré-renderizada ali)
+  até `ConsoleUsed2ndTime_ActivateTransit`, cujo `LogicDelay_TrainIsON.triggered` tira ela e o Samuels do jogo.
+- Os quatro bandidos nascem em `Trigger_ReturnToStation` e esperam fora de vista (`CMD_Idle`) até você chamar o
+  trem. Um Alien caçando achou e matou todos antes de o jogador encontrar eles. Esconder ele nesse meio-tempo com
+  `force_withdraw_hide` quebrou a conversa deles do mesmo jeito, e o caminho de esconder do arquétipo
+  (`LogicGate_2.on_disallowed` → `ShowInTracker_Hide.set_false`) tira o Alien do detector de movimento até o
+  `unhide`.
+- O Alien nunca descia em lugar nenhum além da estação do trem, e ficou mudo mesmo com o banco de som pedido (veja
+  a próxima seção).
+
+Daí a regra no `tools/hyperactive.py`: nunca onde há personagens da história por perto ou conversando. O
+`SCI_HUB` continua no manifesto como fase aposentada (veja [Formato do patch](#formato-do-patch)).
+
+Nascer executa o recuo de bastidor do arquétipo no `finished_spawning`, o que desfaria um `CancelWithdraw`
+mandado no mesmo instante. Por isso, onde um Alien só nasce para caçar, a própria saída `activated` dele também
+manda o `CancelWithdraw`. Nenhum trecho atual faz isso, mas a regra fica no código.
 
 ## O som do Alien
 
@@ -236,17 +243,26 @@ TECH_HUB tem um com `sound_bank` = "Alien" e `trigger_via_pin` = true, disparado
 primeiros builds da 0.2.0 esses Aliens ficavam mudos (percebido no teste, Missão 8).
 
 Todo composite de história que não carrega "Alien" agora ganha esse mesmo par: o `SoundLoadBank` e o
-`VariableString` dele. Ele é disparado pelos eventos que carregam os bancos da própria missão, ou pelos eventos de
-espreitar do Alien onde a missão não carrega nenhum. Os dois valores de parâmetro já existem em cada arquivo: a
+`VariableString` dele. Ele é disparado pelos eventos que carregam os bancos da própria missão, e de novo pelos
+eventos que chamam o Alien, porque um save feito antes de instalar o mod já tem os bancos da missão carregados e
+nunca pede de novo. Os dois valores de parâmetro já existem em cada arquivo: a
 string "Alien" (o `VariableString` dos scripts ambientes usa ela) e o `true` do arquétipo.
 
 | Composite da história | Carregava "Alien" antes | Agora carrega em |
 |---|---|---|
 | `M11_PT01` (Missão 7) | sim, `SoundLoadBank_3` no `MissionStart` | sem mudança |
-| `M12_PT01` (Missão 8) | não | `StartMission.StartMission` |
-| `M14_PT01` (Missão 10) | não | `SetPlayerInventory.on_allowed` |
+| `M14_PT01` (Missão 10) | não | `SetPlayerInventory.on_allowed`, `GetToTransit.on_delay_finished` |
 | `M29_PT_04` (Missão 16) | não (não carrega banco nenhum) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
-| `M32_PT03` (Missão 17) | não | `StartMission.StartMission` |
+| `M32_PT03` (Missão 17) | não | `StartMission.StartMission`, `PlayerTriggerBox_6.on_entered` |
+
+A Missão 8 ficou muda mesmo com o banco pedido, e não é por falta de memória de som: os bancos dela mais o
+`Alien` dão 8,6 MB, e missões originais carregam o mesmo tanto (o hospital, `M09_PT02`: 8,7 MB; a Missão 7:
+8,4 MB). Os trechos que o mod mantém carregam menos: Missão 10 4,8 MB, Missão 16 4,3 MB, Missão 17 6,9 MB.
+
+O banco tem só a criatura: voz, respiração, passos, dutos, ataques (550 sons, 52 eventos, nenhum objeto de
+música). A trilha fica nos bancos de conjunto de música `MS_1`…`MS_10`, tocados por um `MusicController` na
+missão: as Missões 10 e 17 têm os dois (`MS_4`, `MS_9`), o trecho do Tech Hub da Missão 16 não tem nenhum e fica
+sem trilha.
 
 ## O fôlego
 
@@ -259,7 +275,7 @@ trecho, armários no mesmo andar):
 | Missão 5, hospital (jogo) | 8,1 m | 10,1 m | 12% |
 | Missão 4, Comms (jogo) | 11,2 m | 14,1 m | 8% |
 | Missão 7, Sintéticos Seegson | nenhum | 10,5 m | 32% |
-| Missão 8, trânsito de San Cristobal | 9,9 m | 28,4 m | 23% |
+| Missão 8, trânsito de San Cristobal (saiu) | 9,9 m | 28,4 m | 23% |
 | Missões 8 / 10, Galleria | nenhum | 14–17 m | 41–60% |
 | Missão 16, saguão da Lorenz SysTech | 35 m | 11,2 m | 33% |
 | Missão 17, terminal Spaceflight | nenhum | 20,0 m | 65% |
@@ -281,10 +297,8 @@ de parâmetros, que já tem todos eles):
 | evento da história em `withdraw_despawn`, `deactivate`, `*_hide`, `force_withdraw_despawn` → OUT, REST `.abort` | a história tirou ele: nunca trazer de volta |
 | evento da história em `CancelWithdraw`, `RestoreWithdraw`, `unhide` → REST `.abort` | a história trouxe ele para fora: não desfazer |
 
-| Onde | OUT | REST |
-|---|---|---|
-| Missão 8, trânsito de San Cristobal (armários por perto) | 90 s | 40 s |
-| todo o resto | 60 s | 60 s |
+OUT e REST são 60 s cada em todo lugar (o trânsito de San Cristobal da Missão 8 tinha 90 s / 40 s, com armários
+por perto).
 
 O REST fica dentro dos tempos de duto rápidos com que o mod foi feito (`Vent_Attract_Time_Max` de 30 a 60 s no
 ALIENCONFIGS, onde o Bay's Overhaul vem com 90–200 s), então o fôlego nunca vira uma pausa longa.
@@ -321,6 +335,10 @@ for acrescentado.
   conferir o SHA-256 original.
 - **Atualizar:** o `patches/history.tsv` lista versões antigas de cada arquivo (fase, tamanho, SHA-256). Se o
   arquivo bater com uma delas, desinstalar como acima (o resultado tem que dar o SHA-256 original) e instalar.
+
+- **Fase aposentada:** uma fase que esta versão deixa original mantém uma linha no manifesto com patched =
+  original, e um `.edits` só com linhas de manter. Sobre uma versão antiga os instaladores desinstalam como acima,
+  e avisam que a fase não faz mais parte do mod.
 
 O `tools/make_patches.py --keep PATCHES_ANTIGOS` leva as duas coisas adiante: os arquivos antigos vão para o
 `history.tsv`, e todo byte que o `.edits` antigo tocava continua coberto. O `tools/check_patches.py` valida o

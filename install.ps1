@@ -244,7 +244,9 @@ function Invoke-HyperActiveAlien {
             $file = [IO.Path]::Combine($dir, 'DATA', 'ENV', 'PRODUCTION', $r.Level, 'WORLD', 'COMMANDS.PAK')
             if (-not (Test-Path -LiteralPath $file)) { Warn "$($r.Level): COMMANDS.PAK not found, skipped"; $skipped++; continue }
             $cur = Get-Sha $file
-            $state = if ($cur -eq $r.PatchedSha) { 'installed' }
+            # patched = original: no longer part of the mod, there only to remove older versions
+            $retired = ($r.PatchedSha -eq $r.VanillaSha)
+            $state = if ($cur -eq $r.PatchedSha) { if ($retired) { 'retired' } else { 'installed' } }
                      elseif ($cur -eq $r.VanillaSha) { 'original' }
                      elseif ($older.ContainsKey("$($r.Level)`t$cur")) { 'older' }
                      else { 'other' }
@@ -261,9 +263,11 @@ function Invoke-HyperActiveAlien {
             if ($Status) {
                 if ($state -eq 'installed') { Ok "$($r.Level): HyperActive Alien installed" }
                 elseif ($state -eq 'older') { Warn "$($r.Level): an older HyperActive Alien version (run the installer to update it)" }
+                elseif ($state -eq 'retired') { Info "$($r.Level): original game file (no longer part of HyperActive Alien)" }
                 else { Info "$($r.Level): original game file" }
                 continue
             }
+            if ($state -eq 'retired') { Ok "$($r.Level): original (no longer part of HyperActive Alien)"; continue }
             if ($Uninstall) {
                 if ($state -eq 'original') { Ok "$($r.Level): already original"; continue }
                 if ($DryRun) { Info "$($r.Level): would be restored (dry-run)"; continue }
@@ -276,7 +280,10 @@ function Invoke-HyperActiveAlien {
                     if ($DryRun) { Info "$($r.Level): older version, would be updated (dry-run)"; continue }
                     if (-not (Restore-Level $r $file $src)) {
                         Warn "$($r.Level): could not remove the older version, use Steam > Verify integrity of game files"; $failed++
-                    } elseif (Install-Level $r $file $src) { Ok "$($r.Level): updated" }
+                    } elseif (Install-Level $r $file $src) {
+                        if ($retired) { Ok "$($r.Level): original restored (no longer part of HyperActive Alien)" }
+                        else { Ok "$($r.Level): updated" }
+                    }
                     else { Warn "$($r.Level): update failed, original restored"; $failed++ }
                     continue
                 }

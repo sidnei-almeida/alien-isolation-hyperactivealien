@@ -29,7 +29,7 @@ function Reset-Game([string]$from = 'van') {   # the originals, or 'old': an old
     if (Test-Path -LiteralPath (Join-Path $t 'game')) { Remove-Item -LiteralPath (Join-Path $t 'game') -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $game | Out-Null
     New-Item -ItemType File -Path (Join-Path $game 'AI.exe') | Out-Null
-    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_D') {
+    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_D', 'LEVEL_E') {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent (Pak $l)) | Out-Null
         $sub = if ($l -eq 'LEVEL_D') { 'van' } else { $from }
         Copy-Item -LiteralPath ([IO.Path]::Combine($t, $sub, $l)) -Destination (Pak $l)
@@ -40,8 +40,8 @@ function Reset-Game([string]$from = 'van') {   # the originals, or 'old': an old
     $script:otherD = Hash (Pak 'LEVEL_D')
 }
 
-function Expect([string]$state, [string]$msg) {
-    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C') {
+function Expect([string]$state, [string]$msg) {   # LEVEL_E is retired: its "patched" file is the original
+    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_E') {
         $want = if ($state -eq 'patched') { [IO.Path]::Combine($t, 'pat', $l) } else { [IO.Path]::Combine($t, 'van', $l) }
         if ((Hash (Pak $l)) -ne (Hash $want)) { Fail "${msg}: $l is not the $state file" }
     }
@@ -86,11 +86,11 @@ try {
     Reset-Game 'old'
     New-Item -ItemType HardLink -Path ([IO.Path]::Combine($t, 'game', 'hardlink_A')) -Target (Pak 'LEVEL_A') | Out-Null
     if (Run @('-GameDir', $game, '-DryRun')) { Fail 'dry-run over an older version exited non-zero' }
-    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C') {
+    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_E') {
         if ((Hash (Pak $l)) -ne (Hash ([IO.Path]::Combine($t, 'old', $l)))) { Fail 'dry-run changed an older version' }
     }
     if (Run @('-GameDir', $game)) { Fail 'update exited non-zero' }
-    Expect 'patched' 'an older version of the mod is updated'
+    Expect 'patched' 'an older version of the mod is updated (and a retired level restored)'
     if ((Hash ([IO.Path]::Combine($t, 'game', 'hardlink_A'))) -ne (Hash ([IO.Path]::Combine($t, 'pat', 'LEVEL_A')))) { Fail 'the update replaced the file instead of editing it in place' }
     Reset-Game 'old'
     if (Run @('-GameDir', $game, '-Uninstall')) { Fail 'uninstall of an older version exited non-zero' }

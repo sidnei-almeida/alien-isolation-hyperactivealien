@@ -6,13 +6,16 @@
 Creates DIR/van/<LEVEL> (fake originals), DIR/pat/<LEVEL> (fake patched files: in-place edits, an appended tail,
 one level without a tail), DIR/old/<LEVEL> (an older version of the mod with other edits and tails) and DIR/kit/
 (install.sh, install.ps1 and patches/ made from those files by make_patches.py, first the older version, then the
-current one with --keep), the same layout as a clone of this repository.
+current one with --keep), the same layout as a clone of this repository. LEVEL_E is retired: the older version
+changed it, the current one leaves it original.
 """
 import os, random, shutil, subprocess, sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
-LEVELS = (('LEVEL_A', 300000, 5000), ('LEVEL_B', 120000, 0), ('LEVEL_C', 80000, 64), ('LEVEL_D', 50000, 10))
+LEVELS = (('LEVEL_A', 300000, 5000), ('LEVEL_B', 120000, 0), ('LEVEL_C', 80000, 64), ('LEVEL_D', 50000, 10),
+          ('LEVEL_E', 60000, 32))
+RETIRED = ('LEVEL_E',)
 
 def patched(rnd, v, tail):
     p = bytearray(v)
@@ -30,7 +33,7 @@ def main():
     cur, old = [], []
     for level, size, tail in LEVELS:
         v = bytearray(rnd.getrandbits(8) for _ in range(size))
-        files = {'van': v, 'pat': patched(rnd, v, tail), 'old': patched(rnd, v, tail // 2 + 4)}
+        files = {'van': v, 'pat': v if level in RETIRED else patched(rnd, v, tail), 'old': patched(rnd, v, tail // 2 + 4)}
         for sub, data in files.items(): open(os.path.join(t, sub, level), 'wb').write(data)
         cur += [level, os.path.join(t, 'van', level), os.path.join(t, 'pat', level)]
         old += [level, os.path.join(t, 'van', level), os.path.join(t, 'old', level)]

@@ -14,7 +14,7 @@ only hashes.
 - [The backstage Alien archetype](#the-backstage-alien-archetype)
 - [Ambient Aliens and why some stretches have none](#ambient-aliens-and-why-some-stretches-have-none)
 - [Adding an entity without a full re-serializer](#adding-an-entity-without-a-full-re-serializer)
-- [Mission 7: four link retargets](#mission-7-four-link-retargets)
+- [Mission 7: five link retargets](#mission-7-five-link-retargets)
 - [The new Aliens](#the-new-aliens)
 - [The Alien's sound](#the-aliens-sound)
 - [The breather](#the-breather)
@@ -175,10 +175,10 @@ Each new Alien is one `BACKSTAGEPLAYERDETECTION` instance with two parameters: `
 script's spawn point) and `Force_Spawn_Sound = true` (shared with an existing true bool). It also gets links from
 existing story entities to its `activate`, `CancelWithdraw` and `withdraw_despawn` pins.
 
-## Mission 7: four link retargets
+## Mission 7: five link retargets
 
 In `SCRIPT_STORYMISSION\M11_SAVING_KANE\M11_PART_01\M11_PT01` (SCI_ANDROIDLAB), the mission's existing
-`BackstagePlayerDetection_1` was mostly held back. Four link records are changed in place (same size, 20 bytes in
+`BackstagePlayerDetection_1` was mostly held back. Five link records are changed in place (same size, 24 bytes in
 all):
 
 | # | Link (source → target) | Was | Now | Effect |
@@ -187,12 +187,18 @@ all):
 | E2 | `HAM_PLAYER.on_changed` → … | `HUMANS_UNAVAILABLE.set_true` | `Alerted.set_true` | survivors turning hostile no longer cancels the scene. `Alerted` already had this exact link, so the new one is a harmless duplicate |
 | E3 | `Hacking_Standalone_1` → `BackstagePlayerDetection_1` | `withdraw_despawn` | `SetBackstageAlert` | the hack no longer sends it away; it goes on the alert timer |
 | E4 | `VariableBool_scene_started.on_disallowed` → … | `HUMANS_UNAVAILABLE.set_true` | `BackstagePlayerDetection_1.CancelWithdraw` | if the survivors are already dead, it comes out hunting |
+| E5 | `HAM_ALIEN.on_changed` → … | `HUMANS_UNAVAILABLE.set_true` | `Alerted.set_true` | survivors sensing the Alien first no longer cancels the scene either. It follows you through the vents, and play-testing (0.2.0 beta) had it crawl right over them before you reached the door. `Alerted` already had this link too |
+
+The scene needs, in order: the survivors spawned (`PlayerTriggerBox_37` → `SPAWN_HUMANS`); you crossing one of the
+two doorways (`PlayerTriggerBox_Trigger_Scene_alien`, `PlayerTriggerBox_31`, a `LogicOnce`); the Alien spawned
+(`TriggerBindCharacter_62` binds it); `HUMANS_UNAVAILABLE` still false; then `ZONE_ALIEN_SCENE` loads and
+`Grunt_NPC_Pistol_2` holsters his gun (`CMD_HolsterWeapon_1.success` → `Scene_1.start`). A survivor killed before
+that still cancels it for good (`LogicCounter_2` → `VariableBool_scene_started`), and then E4 sends the Alien out.
 
 ## The new Aliens
 
 | Level | Story composite | Spawn position from | Lurk (`activate`) | Hunt (`activate` + `CancelWithdraw`) | Leave (`withdraw_despawn`) |
 |---|---|---|---|---|---|
-| SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | ambient `AlienSpawnPos1` | | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished`, `h_BanditsGetsAgressive.on_delay_finished`, `LogicDelay_BanditsRetreat.on_delay_finished` | |
 | HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | ambient `BackstagePlayerDetection` | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | ambient `POSM_SpawnPos1` | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
 | HAB_AIRPORT | `M32_RACE_TO_FREE_THE_TORRENS\M32_PART_03\M32_PT03` | ambient `AlienSpawnPos1` | `PlayerTriggerBox_6.on_entered` | | |
@@ -202,24 +208,25 @@ Where there's no "leave" link, the level change ends the Alien along with everyt
 Mission 10 (reaching the tram platform). That's a dead end you can't leave until the tram arrives, so the hunt was
 dropped.
 
-Mission 8 changed after play-testing. Up to 0.2.0's first builds the Alien lurked from the backup power
-(`TerminalPowered`) and left at `Trigger_ReturnToStation`. It never got down around the transit control, and
-leaving at the station meant it never showed up at all. Meanwhile Taylor lies injured on the station platform
-from the mission start (with a pre-rendered cutscene there) until `ConsoleUsed2ndTime_ActivateTransit`, whose
-`LogicDelay_TrainIsON.triggered` despawns her and Samuels. So the Alien now only spawns at that same event, and
-stays until the tram ride, through the bandits' arrival (`Trigger_ReturnToStation` spawns them, and the only
-scripting there is a radio line and an objective). Spawning runs the archetype's backstage withdraw on
-`finished_spawning`, which would undo a `CancelWithdraw` sent in the same instant. So where an Alien only spawns
-to hunt, its own `activated` output sends the `CancelWithdraw` too.
+Mission 8 (`SCI_HUB` `M12_PT01`, and `HAB_SHOPPINGCENTRE` `M12_PT03` for the Galleria) had new Aliens up to
+0.2.0's last beta builds and was dropped after play-testing. What was learned there:
 
-The next play-test found the opposite problem. The four bandits spawn at `Trigger_ReturnToStation` and wait out of
-sight (`CMD_Idle`) until you call the tram, and the hunting Alien found and killed them all before the player ever
-met them. So `Trigger_ReturnToStation` now sends `force_withdraw_hide` (straight into the vents: the immediate
-withdraw TECH_HUB's `M14_PT02` uses), and the tram call brings it back. `Suicide_Barriers01.call_succeeded` →
-`LogicDelay_Checkpoint2` → `LogicDelay_BanditsAreComing` brings the bandits in with their torches and sends
-`unhide`. The Alien hunts when they turn hostile (`NPC_Aggression_Monitor_1.on_aggressive` →
-`h_BanditsGetsAgressive`) or when they give up and pull back (`LogicDelay_BanditsRetreat`, 60 s after the call).
-The Seegson Galleria stretch of the same mission (`M12_PT03`, the walk to the Marshal Bureau) was dropped.
+- Taylor lies injured on the station platform from the mission start (with a pre-rendered cutscene there) until
+  `ConsoleUsed2ndTime_ActivateTransit`, whose `LogicDelay_TrainIsON.triggered` despawns her and Samuels.
+- The four bandits spawn at `Trigger_ReturnToStation` and wait out of sight (`CMD_Idle`) until you call the tram.
+  A hunting Alien found and killed them before the player ever met them. Hiding it in the meantime with
+  `force_withdraw_hide` broke their conversation anyway, and the archetype's hide path
+  (`LogicGate_2.on_disallowed` → `ShowInTracker_Hide.set_false`) takes the Alien off the motion tracker until
+  `unhide`.
+- The Alien never got down anywhere but around the tram station, and stayed mute even with its sound bank
+  requested (see the next section).
+
+Hence the rule in `tools/hyperactive.py`: never where story characters are around or talking. `SCI_HUB` stays in
+the manifest as a retired level (see [Patch format](#patch-format)).
+
+Spawning runs the archetype's backstage withdraw on `finished_spawning`, which would undo a `CancelWithdraw` sent
+in the same instant. So where an Alien only spawns to hunt, its own `activated` output sends the `CancelWithdraw`
+too. No current stretch does that, but the rule stays in the code.
 
 ## The Alien's sound
 
@@ -231,17 +238,25 @@ loads it until a script asks. Missions written with an Alien do that with a `Sou
 0.2.0's first builds those Aliens were mute (heard in play-testing, Mission 8).
 
 Every story composite that doesn't load "Alien" now gets that same pair: the `SoundLoadBank` and its
-`VariableString`. It's fired by the events that load the mission's own banks, or by the Alien's lurk events where
-the mission loads none. Both parameter values already exist in each file: the "Alien" string (the ambient
+`VariableString`. It's fired by the events that load the mission's own banks, and again by the events that call
+the Alien, since a save made before the mod was installed has the mission's banks loaded already and never asks
+again. Both parameter values already exist in each file: the "Alien" string (the ambient
 scripts' own `VariableString` uses it) and the archetype's `true`.
 
 | Story composite | Loaded "Alien" before | Now loaded on |
 |---|---|---|
 | `M11_PT01` (Mission 7) | yes, `SoundLoadBank_3` on `MissionStart` | unchanged |
-| `M12_PT01` (Mission 8) | no | `StartMission.StartMission` |
-| `M14_PT01` (Mission 10) | no | `SetPlayerInventory.on_allowed` |
+| `M14_PT01` (Mission 10) | no | `SetPlayerInventory.on_allowed`, `GetToTransit.on_delay_finished` |
 | `M29_PT_04` (Mission 16) | no (it loads no banks at all) | `PreStartMissionSetup_1.LevelLoaded`, `Door_MED_3.started_opening` |
-| `M32_PT03` (Mission 17) | no | `StartMission.StartMission` |
+| `M32_PT03` (Mission 17) | no | `StartMission.StartMission`, `PlayerTriggerBox_6.on_entered` |
+
+Mission 8 stayed mute even with the bank requested, and it isn't for lack of sound memory: its banks plus `Alien`
+come to 8.6 MB, and vanilla missions load as much (the hospital, `M09_PT02`: 8.7 MB; Mission 7: 8.4 MB). The
+stretches the mod keeps load less: Mission 10 4.8 MB, Mission 16 4.3 MB, Mission 17 6.9 MB.
+
+The bank holds the creature only: vocals, breathing, footsteps, vents, kills (550 sounds, 52 events, no music
+objects). The score is in the music-set banks `MS_1`…`MS_10`, played by a `MusicController` in the mission:
+Missions 10 and 17 have both (`MS_4`, `MS_9`), Mission 16's Tech Hub stretch has neither and stays without score.
 
 ## The breather
 
@@ -254,7 +269,7 @@ lockers on the same floor):
 | Mission 5 hospital (game) | 8.1 m | 10.1 m | 12% |
 | Mission 4 Comms (game) | 11.2 m | 14.1 m | 8% |
 | Mission 7 Seegson Synthetics | none | 10.5 m | 32% |
-| Mission 8 San Cristobal transit | 9.9 m | 28.4 m | 23% |
+| Mission 8 San Cristobal transit (dropped) | 9.9 m | 28.4 m | 23% |
 | Mission 8 / 10 Galleria | none | 14–17 m | 41–60% |
 | Mission 16 Lorenz SysTech lobby | 35 m | 11.2 m | 33% |
 | Mission 17 Spaceflight terminal | none | 20.0 m | 65% |
@@ -276,10 +291,7 @@ timers (parameter `Sec`, a float; the values are reused from the parameter table
 | story event into `withdraw_despawn`, `deactivate`, `*_hide`, `force_withdraw_despawn` → OUT, REST `.abort` | the story removed it: never bring it back |
 | story event into `CancelWithdraw`, `RestoreWithdraw`, `unhide` → REST `.abort` | the story brought it out: don't undo that |
 
-| Where | OUT | REST |
-|---|---|---|
-| Mission 8 San Cristobal transit (lockers nearby) | 90 s | 40 s |
-| everywhere else | 60 s | 60 s |
+OUT and REST are 60 s each everywhere (Mission 8's San Cristobal transit had 90 s / 40 s, with lockers nearby).
 
 REST stays within the quick vent times the mod was designed with (`Vent_Attract_Time_Max` 30–60 s in
 ALIENCONFIGS, where Bay's Overhaul ships 90–200 s), so the breather never turns into a long break.
@@ -315,6 +327,10 @@ appended.
   original SHA-256.
 - **Update:** `patches/history.tsv` lists older versions of each file (level, size, SHA-256). If the file matches
   one, uninstall it as above (the result must hash to the original), then install.
+
+- **Retired level:** a level this version leaves original keeps a manifest line with patched = original, and an
+  `.edits` of keep lines only. Over an older version the installers uninstall it as above, and report the level as
+  no longer part of the mod.
 
 `tools/make_patches.py --keep OLD_PATCHES` carries both forward: the old patched files go into `history.tsv`, and
 every byte the old `.edits` touched stays covered. `tools/check_patches.py` validates the format: sizes, ranges, no

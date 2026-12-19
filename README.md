@@ -25,7 +25,7 @@ Play Alien: Isolation long enough and you learn its rhythm. Some stretches are t
 Galleria at night. Then come the errands: restore power at the transit station, wait for a tram, walk
 to the comms tower. The Alien isn't scripted to be there, so you just walk. Once you know that, the tension is gone.
 
-**HyperActive Alien takes those breaks away.** In five missions, the Alien gets into the vents
+**HyperActive Alien takes those breaks away.** In four missions, the Alien gets into the vents
 when something happens in the story, lets you hear it, and drops out when it senses you or when the game's own
 timer runs out. Before a cutscene it climbs back in and leaves. It's the game's own
 Alien in every way: same AI, same vents, same sounds, same timers. The mod only decides **when** it shows up.
@@ -68,23 +68,23 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 
 ## Highlights
 
-- **No more safe errands.** New Alien stretches in Missions 8, 10, 16 and 17, and a much more active Alien in
+- **No more safe errands.** New Alien stretches in Missions 10, 16 and 17, and a much more active Alien in
   Mission 7. The quiet parts of the story are the ones it now visits.
 - **Feels like the game.** Each Alien is started by a story event (power coming back, a door opening, the station
   shaking) and uses the game's own backstage-alien module, the same one its ambient Alien uses. You hear it in the
   vents with the vanilla spawn sound before anything happens.
 - **Never stuck with you.** Every new Alien has a way out: it leaves before scripted scenes, or when the level
-  ends, and it never turns up while a character the story still needs is lying exposed. Cutscenes and story beats
-  play exactly as designed.
+  ends, and it's never sent where story characters are around or talking. Cutscenes, conversations and story
+  beats play exactly as designed.
 - **Always a way to lose it.** Many of these places were built without the Alien in mind and have few lockers, or
   none. So every Alien the mod brings or wakes up gets a breather: after about a minute out of the vents (a minute
   and a half where there are lockers nearby) it climbs back in, and stays there for 40–60 s before it can come out
   again. Get out of sight, keep quiet, and it goes. Not for long, though.
 - **Nothing on screen changes.** No new HUD, text, markers or objectives. A viewer can't tell the game is modded
   until the Alien drops out of a vent where it never used to.
-- **Plays well with your mods.** It patches five level script files and nothing else. Bay's Overhaul and other AI
+- **Plays well with your mods.** It patches four level script files and nothing else. Bay's Overhaul and other AI
   tuning mods apply to these Aliens too. Files changed by another mod are detected and left alone.
-- **Safe install, clean uninstall.** The data is 44 KB of byte patches, checked by SHA-256 before and after. The
+- **Safe install, clean uninstall.** The data is 33 KB of byte patches, checked by SHA-256 before and after. The
   uninstall restores the original files byte for byte. Files are edited in place, so mod-manager hardlinks keep
   working.
 - **Updates in place.** Running the installer again replaces an older version of the mod with the current one.
@@ -94,21 +94,19 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 ## Where the Alien shows up
 
 <p align="center">
-  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Mission 7: the existing Alien is more active. Missions 8, 10, 16 and 17: new Alien stretches." width="100%">
+  <img src="assets/where.svg" alt="Missions 1 to 19 on a line. Mission 7: the existing Alien is more active. Missions 10, 16 and 17: new Alien stretches." width="100%">
 </p>
 
 | Mission | Where | What happens | Breather | When it leaves |
 |---|---|---|---|---|
 | **7 · Seegson Synthetics** | Working Joe storage, the abduction scene | The Alien that's already there comes down far more often. The hack in the storage area no longer sends it away; it goes on the game's *alert* timer instead. The scene where it drags off one of the survivors is no longer cancelled when they turn hostile to you. If they're already dead, it comes out hunting instead. After the scene it **hunts** instead of going straight back into the vents. | 60 s / 60 s | When the mission's own script says so |
-| **8 · Haven** | San Cristobal transit | Arrives hunting the moment the whole transit line powers up (the same moment the game takes the injured Taylor off the station, so it never meets her). When you get back to the tram station it slips into the vents while the armed survivors wait out of sight. Once you call the tram and they come in, it lurks again, and comes out hunting when they open fire or give up and pull back. | 90 s / 40 s | With the tram ride |
 | **10 · The Trap** | Seegson Galleria → transit | Gets into the vents once you're sent to the tram, and lurks while you wait for it. | 60 s / 60 s | With the tram ride |
 | **16 · Transmission** | Tech Hub | Lurks in the vents for the whole walk to the comms tower. | 60 s / 60 s | When you leave the area |
 | **17 · Desolation** | Spaceflight terminal | Gets into the vents with the first quake as the station falls apart. | 60 s / 60 s | When you leave the area |
 
 **Breather:** how long the Alien can stay out of the vents (dropped in, or hunting) before it's sent back, then how
-long it stays in them before it can come out again. Where lockers are far away, or there are none at all (the
-Galleria, the Spaceflight terminal, most of Seegson Synthetics), it gets the shorter leash and a slightly longer
-rest. The rest is kept as short as the quick vent times the mod was designed with (30–60 s, where Bay's Overhaul
+long it stays in them before it can come out again. Every one of these places has few lockers or none at all (the
+Galleria, the Spaceflight terminal, most of Seegson Synthetics), so it's a minute each way. The rest is kept as short as the quick vent times the mod was designed with (30–60 s, where Bay's Overhaul
 ships 90–200 s), so it's a breather, not a break. It doesn't break off
 mid-search: the game lets it finish what it's doing, and forces it back only after 45 s more. The Mission 10
 stretch doesn't hunt any more: the tram platform is a dead end you can't leave until the tram arrives.
@@ -119,6 +117,7 @@ stretch doesn't hunt any more: the tram platform is a dead end you can't leave u
 |---|---|
 | 1–3 | Before the Alien's first real appearance. Showing it early would waste the best reveal in the game. |
 | 5 (San Cristobal, before the hospital) | The build-up to the hospital. The Alien already owns the next missions. |
+| 8 (San Cristobal, Galleria) | Story characters everywhere: the injured Taylor and Samuels, survivors, the bandits at the tram station. In play-testing an Alien there broke their scenes and conversations. Versions before 0.2.0's final one changed it; the installer puts it back. |
 | 9 (LV-426) | A self-contained sequence somewhere else. |
 | 11–14 (until the nest) | In the story the Alien has just been flushed off the station. Bringing it back early would spoil what you find in the reactor. |
 | 15 (Anesidora) | A ship interior without the vent network the backstage Alien needs. |
@@ -137,9 +136,9 @@ the same rules:
    alert timer (200–400 s in both vanilla and Bay's Overhaul) brings it out by itself. Nothing is forced on a
    schedule.
 4. **Always an exit.** Before scripted scenes it withdraws through the game's own withdraw logic, and nothing
-   survives a level change. It never sits in a cutscene or a story conversation, and it isn't around while a
-   character the story still needs is lying exposed. Armed survivors are fair game, as they are for the game's own
-   Alien.
+   survives a level change. It never sits in a cutscene or a story conversation, and it's never sent where story
+   characters are around or talking. Mission 7 is the game's own exception: there the Alien and the survivors it
+   takes are a scene the game wrote.
 5. **Always a way to lose it.** A place the game never sent the Alien to may have nowhere to hide. So it never
    camps: after its time out of the vents (the breather above) it goes back in through the same withdraw the game's
    own scripts use, rests, and only then returns to lurking. Hide and stay quiet, and you get your breath back.
@@ -148,7 +147,7 @@ the same rules:
 ## How it works
 
 <p align="center">
-  <img src="assets/how-it-works.svg" alt="Story moment, then lurk in the vents, drop in, hunt, back into the vents after 60 to 90 seconds out, and leave before scripted scenes or at the end of the level" width="100%">
+  <img src="assets/how-it-works.svg" alt="Story moment, then lurk in the vents, drop in, hunt, back into the vents after a minute out, and leave before scripted scenes or at the end of the level" width="100%">
 </p>
 
 Alien: Isolation runs its level logic from a node graph stored in
@@ -159,13 +158,13 @@ applies the BACKSTAGEALERT or BACKSTAGEHOLD AI configs. It also handles withdraw
 
 HyperActive Alien uses it in two ways:
 
-- **New Aliens (Missions 8, 10, 16, 17).** One instance of that archetype is added to the story mission's
+- **New Aliens (Missions 10, 16, 17).** One instance of that archetype is added to the story mission's
   composite, at a spawn point the level's own ambient script already uses. Existing story events are wired to its
   inputs: `activate` (lurk), `CancelWithdraw` (hunt) and `withdraw_despawn` (leave). The story's own events also
   load the game's `Alien` sound bank, the way missions written with an Alien do. Without it the Alien is mute.
-- **Mission 7.** Four existing links in `M11_SAVING_KANE` are retargeted to different inputs of the Alien that's
-  already there (20 bytes in place).
-- **The breather, on all five.** Two of the game's `TriggerDelay` timers per Alien. The archetype's
+- **Mission 7.** Five existing links in `M11_SAVING_KANE` are retargeted to different inputs of the Alien that's
+  already there (24 bytes in place).
+- **The breather, on all four.** Two of the game's `TriggerDelay` timers per Alien. The archetype's
   `exited_backstage` output (or a hunt starting) starts the first, and `entered_backstage` stops it. When it runs out
   it calls `withdraw_hide`, the gentle withdraw: the Alien finishes its search, and is forced back only after 45 s
   more. That also starts the second timer, which calls `unhide` to put the Alien back on its normal backstage
@@ -237,7 +236,7 @@ With options:
    `libraryfolders.vdf` on Windows, and the native, Flatpak and Snap Steam folders plus `libraryfolders.vdf` on
    Linux. If the game isn't there, **a folder picker opens**: the standard folder dialog on Windows, zenity or
    kdialog on Linux, or a prompt in the terminal. You can pick the game folder or `AI.exe` itself.
-2. **Get the patch data**, 44 KB from this repository. When run from a clone or a downloaded ZIP, they use the
+2. **Get the patch data**, 33 KB from this repository. When run from a clone or a downloaded ZIP, they use the
    bundled `patches/` folder and need no internet.
 3. **Check each of the five level files** (`COMMANDS.PAK` of SCI_ANDROIDLAB, SCI_HUB, HAB_SHOPPINGCENTRE,
    TECH_HUB and HAB_AIRPORT) by SHA-256:
@@ -245,7 +244,8 @@ With options:
      back and the level is reported.
    - **already HyperActive:** left as is.
    - **an older HyperActive version:** put back to the original (checked by SHA-256), then patched with the
-     current one. `patches/history.tsv` lists the older versions it recognises.
+     current one. `patches/history.tsv` lists the older versions it recognises. SCI_HUB (Mission 8) is no longer
+     part of the mod: there an older version is just put back to the original.
    - **anything else** (another mod, another game version): **not touched**, with a warning. The other levels
      still install.
 4. **Nothing else.** No DLLs, no ASI loader, no settings files, no backup copies left behind. The patch itself
@@ -272,8 +272,8 @@ There is nothing to configure. Play as usual. Each Alien turns up when the story
 
 - **The cue is the sound.** Every new Alien arrives in the vents with the game's backstage spawn sound. After
   that, the usual rules apply: the motion tracker, noise, hiding.
-- **Quickest way to see it:** *Load Game* → the start of **Mission 8 (Haven)**. Power up the San Cristobal
-  transit line, then head back to the tram station.
+- **Quickest way to see it:** *Load Game* → the start of **Mission 16 (Transmission)**. The Alien is in the
+  Tech Hub vents from the start: walk towards the comms tower and listen.
 - **Can't shake it?** Break line of sight and keep quiet. After its time out of the vents it climbs back in and
   stays there for about a minute. That's your window to move on, so use it.
 - **Saves.** The mod doesn't touch save files. Changes start at their story moment, so a save made in the middle
@@ -291,7 +291,7 @@ curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hype
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -Uninstall
 ```
 
-The five files go back to the original, byte for byte, checked by SHA-256. Steam's **Verify integrity of game
+The level files go back to the original, byte for byte, checked by SHA-256. Steam's **Verify integrity of game
 files** also removes the mod. Keep in mind it also reverts every other mod that changed game files.
 
 ## Troubleshooting
@@ -302,7 +302,7 @@ files** also removes the mod. Keep in mind it also reverts every other mod that 
 | *Alien: Isolation is running* | Close the game (on Linux, wait for Proton to exit) and run it again. |
 | *this COMMANDS.PAK is not the one HyperActive Alien was made for* | Another mod changed that level's script, or the game files differ from Steam's. Remove the other mod or verify the game files, then install again. The other levels work regardless. |
 | *patch failed, original restored* / access denied (Windows) | The file couldn't be written. Run PowerShell as administrator if the game is under `Program Files`. |
-| The Alien never shows up | Run with `--status` / `-Status` to confirm all five levels say *installed*. Remember the stretch starts at its story moment, and a mid-stretch save may skip it. |
+| The Alien never shows up | Run with `--status` / `-Status` to confirm the four levels say *installed* (SCI_HUB says *original*: Mission 8 is no longer part of the mod). Remember the stretch starts at its story moment, and a mid-stretch save may skip it. |
 | The game updated or Steam verified the files | The mod is gone along with the changes. Run the installer again. |
 | *an older HyperActive Alien version* (status) | Run the installer again: it updates those levels in place. |
 | Windows: *running scripts is disabled* | That only affects running a downloaded `.ps1` file. Use the `irm … \| iex` line, or `powershell -ExecutionPolicy Bypass -File .\install.ps1`. |
@@ -317,7 +317,7 @@ files** also removes the mod. Keep in mind it also reverts every other mod that 
   ([CameraAlien](https://github.com/sidnei-almeida/alien-isolation-cameraalien),
   [VozAlien](https://github.com/sidnei-almeida/alien-isolation-vozalien),
   [QuickTurn](https://www.nexusmods.com/alienisolation/mods/187), ...) don't overlap at all.
-- **Mod managers (Vortex and others):** the five level scripts aren't part of most mods, and the files are
+- **Mod managers (Vortex and others):** these level scripts aren't part of most mods, and the files are
   edited in place, so existing hardlink deployments are untouched. If a manager later deploys its own copy of one
   of these files, run the installer again.
 - **Difficulty and DLC:** all difficulties. The DLC missions aren't touched.
@@ -342,7 +342,7 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
 |---|---|
 | `patches/` | What the installers apply: `manifest.tsv` (sizes and SHA-256 of each file before and after), `<LEVEL>.edits`, `<LEVEL>.tail`, and `history.tsv` (older versions they can update) |
 | `tools/hyperactive.py` | The plan: which Alien goes where, which story events start, send out and withdraw it, and each one's breather |
-| `tools/m11.py` | The four Mission 7 link retargets |
+| `tools/m11.py` | The five Mission 7 link retargets |
 | `tools/pakedit.py` | Adds entities, parameters and links to a composite by appending tables |
 | `tools/pak2.py`, `tools/sg.py` | `COMMANDS.PAK` reader, ShortGuid hash |
 | `tools/validate.py` | Structural checks on a patched file |
@@ -369,7 +369,7 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
 
 HyperActive Alien is an unofficial fan modification. It is not affiliated with or endorsed by SEGA, Creative
 Assembly or 20th Century Studios. Alien: Isolation and all related marks belong to their respective owners. No
-game files are distributed: the patches are 44 KB of edits to five level scripts, applied to your own copy.
+game files are distributed: the patches are 33 KB of edits to four level scripts, applied to your own copy.
 
 ## License
 

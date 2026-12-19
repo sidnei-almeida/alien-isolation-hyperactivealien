@@ -37,7 +37,7 @@
 <line x1="935" y1="160.0" x2="952" y2="160.0" stroke="#5f7d66" stroke-width="2.5" marker-end="url(#arrow-dim)"/>
 <path d="M 828.5 236 C 828.5 310, 364.5 310, 364.5 240" fill="none" stroke="#5f7d66" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#arrow-dim)"/>
 <line x1="596.5" y1="236" x2="596.5" y2="290" stroke="#5f7d66" stroke-width="2.5" stroke-dasharray="6 6"/>
-<text x="596.5" y="330" text-anchor="middle" font-size="14" font-weight="normal" fill="#5f7d66" font-style="italic">back into the vents after 60–90 s out, a rest, then lurking again</text>
+<text x="596.5" y="330" text-anchor="middle" font-size="14" font-weight="normal" fill="#5f7d66" font-style="italic">back into the vents after a minute out, a minute’s rest, then lurking again</text>
 <text x="600.0" y="380" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">Everything here is the game’s own backstage-alien module (BACKSTAGEPLAYERDETECTION), the same one</text>
 <text x="600.0" y="404" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">its ambient alien uses: same AI, same sounds, same vents. HyperActive Alien only decides when it starts and stops.</text>
 </svg>

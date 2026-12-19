@@ -37,7 +37,7 @@
 <line x1="935" y1="160.0" x2="952" y2="160.0" stroke="#5f7d66" stroke-width="2.5" marker-end="url(#arrow-dim)"/>
 <path d="M 828.5 236 C 828.5 310, 364.5 310, 364.5 240" fill="none" stroke="#5f7d66" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#arrow-dim)"/>
 <line x1="596.5" y1="236" x2="596.5" y2="290" stroke="#5f7d66" stroke-width="2.5" stroke-dasharray="6 6"/>
-<text x="596.5" y="330" text-anchor="middle" font-size="14" font-weight="normal" fill="#5f7d66" font-style="italic">volta aos dutos após 60–90 s fora, descansa e volta a espreitar</text>
+<text x="596.5" y="330" text-anchor="middle" font-size="14" font-weight="normal" fill="#5f7d66" font-style="italic">volta aos dutos após um minuto fora, descansa um minuto e volta a espreitar</text>
 <text x="600.0" y="380" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">Tudo aqui é o módulo de alien de bastidor do próprio jogo (BACKSTAGEPLAYERDETECTION), o mesmo que</text>
 <text x="600.0" y="404" text-anchor="middle" font-size="15" font-weight="normal" fill="#9fb3a5">o alien ambiente usa: mesma IA, mesmos sons, mesmos dutos. O HyperActive Alien só decide quando começa e termina.</text>
 </svg>

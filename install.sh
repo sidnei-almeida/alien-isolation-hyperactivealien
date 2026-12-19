@@ -204,11 +204,18 @@ while IFS=$'\t' read -r level vsize vsha psize psha; do
   elif [ "$cur" = "$vsha" ]; then state="original"
   elif awk -F'\t' -v l="$level" -v h="$cur" '$1 == l && $3 == h { f = 1 } END { exit !f }' "$HISTORY"; then state="older"
   else state="other"; fi
+  retired=0   # patched = original: no longer part of the mod, there only to remove older versions
+  if [ "$psha" = "$vsha" ]; then
+    retired=1
+    if [ "$state" = installed ]; then state="retired"; fi
+  fi
 
   case "$MODE:$state" in
     status:installed)    ok "$level: HyperActive Alien installed" ;;
     status:older)        warn "$level: an older HyperActive Alien version (run the installer to update it)" ;;
     status:original)     info "$level: original game file" ;;
+    status:retired)      info "$level: original game file (no longer part of HyperActive Alien)" ;;
+    install:retired|uninstall:retired) ok "$level: original (no longer part of HyperActive Alien)" ;;
     status:other)        warn "$level: changed by something else (another mod, or a different game version)" ;;
     install:installed)   ok "$level: already installed" ;;
     install:original)
@@ -219,7 +226,10 @@ while IFS=$'\t' read -r level vsize vsha psize psha; do
       if [ "$DRY" = 1 ]; then info "$level: older version, would be updated (dry-run)"; continue; fi
       if ! restore_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then
         warn "$level: could not remove the older version, use Steam > Verify integrity of game files"; fail_n=$((fail_n+1))
-      elif install_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then ok "$level: updated"; done_n=$((done_n+1))
+      elif install_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then
+        if [ "$retired" = 1 ]; then ok "$level: original restored (no longer part of HyperActive Alien)"
+        else ok "$level: updated"; fi
+        done_n=$((done_n+1))
       else warn "$level: update failed, original restored"; fail_n=$((fail_n+1)); fi ;;
     uninstall:installed|uninstall:older)
       if [ "$DRY" = 1 ]; then info "$level: would be restored (dry-run)"; continue; fi

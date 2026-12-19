@@ -20,6 +20,10 @@ sys.path.insert(0, TOOLS)
 from common import find_game, level_pak
 
 LEVELS = ['SCI_ANDROIDLAB', 'SCI_HUB', 'HAB_SHOPPINGCENTRE', 'TECH_HUB', 'HAB_AIRPORT']
+# Levels older versions changed and this one leaves original (Mission 8, San Cristobal: story characters and their
+# conversations all over it). They stay in the manifest with patched = original, so the installers put back the
+# original over an older version.
+RETIRED = ['SCI_HUB']
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 
@@ -67,6 +71,9 @@ def main():
             van = os.path.join(work, level + '.vanilla'); out = os.path.join(work, level + '.patched')
             open(van, 'wb').write(original(level, open(level_pak(level, game), 'rb').read(), rows, a.out))
             base = van
+            if level in RETIRED:
+                shutil.copyfile(van, out); print(f'{level}: retired, the original file')
+                pairs += [level, van, out]; continue
             if level == 'SCI_ANDROIDLAB':
                 base = os.path.join(work, level + '.m11')
                 shutil.copyfile(van, base); run(os.path.join(TOOLS, 'm11.py'), base, '--apply')

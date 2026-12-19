@@ -15,8 +15,9 @@ def main():
         level, vs, vh, ps, ph = r[0], int(r[1]), r[2], int(r[3]), r[4]
         assert re.fullmatch(r'[A-Z0-9_]+', level) and level not in seen, level
         seen.add(level)
-        assert re.fullmatch(r'[0-9a-f]{64}', vh) and re.fullmatch(r'[0-9a-f]{64}', ph) and vh != ph, level
-        assert ps >= vs > 0, level
+        assert re.fullmatch(r'[0-9a-f]{64}', vh) and re.fullmatch(r'[0-9a-f]{64}', ph), level
+        retired = vh == ph   # left original by this version: there only to remove older ones
+        assert ps >= vs > 0 and (ps == vs or not retired), level
         tail = os.path.join(d, level + '.tail')
         if ps > vs:
             assert os.path.getsize(tail) == ps - vs, f'{level}: tail size'
@@ -30,8 +31,12 @@ def main():
             assert len(a) == len(b) > 0, f'{level}: edit at {off}'   # a == b: a byte only an older version edited
             assert off > end and off + len(a) <= vs, f'{level}: edit at {off} overlaps or is out of range'
             end = off + len(a) - 1; n += 1; changes += a != b
-        assert changes > 0, f'{level}: no edits'
-        print(f'{level}: {n} edits, {ps - vs} bytes appended')
+        if retired:
+            assert changes == 0 and n > 0, f'{level}: a retired level only restores bytes older versions edited'
+            print(f'{level}: retired, {n} edits that restore older versions')
+        else:
+            assert changes > 0, f'{level}: no edits'
+            print(f'{level}: {n} edits, {ps - vs} bytes appended')
         current[level] = (vh, ph)
     hp = os.path.join(d, 'history.tsv')
     if os.path.exists(hp):
@@ -40,6 +45,8 @@ def main():
             assert len(h) == 3 and h[0] in current and int(h[1]) > 0 and re.fullmatch(r'[0-9a-f]{64}', h[2]), h
             assert h[2] not in current[h[0]], f'{h[0]}: history lists the current or the original file'
         assert len({h[2] for h in hist}) == len(hist), 'duplicate history rows'
+        for level, (vh, ph) in current.items():
+            assert vh != ph or any(h[0] == level for h in hist), f'{level}: retired without older versions'
         print(f'history: {len(hist)} older file(s) recognised')
     extra = {f.split('.')[0] for f in os.listdir(d) if f not in ('manifest.tsv', 'history.tsv')} - seen
     assert not extra, f'files without a manifest entry: {extra}'

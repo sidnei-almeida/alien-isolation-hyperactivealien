@@ -47,7 +47,7 @@ L = {
   'drop': ('Drops in', ['if it hears or senses you,', 'or on its own after', '200\u2013400 s (game timer)']),
   'hunt': ('Hunt', ['at some spots a later', 'story moment sends it', 'out to search for you']),
   'leave': ('Leaves', ['before scripted scenes it', 'climbs back in for good;', 'or when the level ends']),
-  'loop': 'back into the vents after 60\u201390 s out, a rest, then lurking again',
+  'loop': 'back into the vents after a minute out, a minute\u2019s rest, then lurking again',
   'note1': 'Everything here is the game\u2019s own backstage-alien module (BACKSTAGEPLAYERDETECTION), the same one',
   'note2': 'its ambient alien uses: same AI, same sounds, same vents. HyperActive Alien only decides when it starts and stops.',
   'map_title': 'Where the Alien gets new work',
@@ -56,7 +56,6 @@ L = {
   'legend_fix': 'existing alien made more active',
   'spots': [
     (7, 'Seegson Synthetics', ['Working Joe storage area:', 'comes down much more often;', 'the abduction scene always', 'plays, then it hunts for a', 'minute and climbs back in']),
-    (8, 'Haven', ['San Cristobal: hunts once', 'the line is live; at the', 'tram station it waits for', 'the bandits, then comes', 'back for them and you']),
     (10, 'The Trap', ['Galleria, on the way to the', 'tram: lurks in the vents', 'until the tram arrives']),
     (16, 'Transmission', ['Tech Hub, on the way to the', 'comms tower: lurks in the', 'vents for the whole walk']),
     (17, 'Desolation', ['Spaceflight terminal while', 'the station falls apart:', 'enters the vents at the', 'first quake']),
@@ -69,7 +68,7 @@ L = {
   'drop': ('Desce', ['se ouvir ou sentir voc\u00ea,', 'ou sozinho depois de', '200\u2013400 s (timer do jogo)']),
   'hunt': ('Ca\u00e7a', ['em alguns pontos, um', 'momento depois o manda', 'sair para procurar voc\u00ea']),
   'leave': ('Vai embora', ['antes de cenas roteirizadas', 'volta aos dutos de vez;', 'ou quando a fase acaba']),
-  'loop': 'volta aos dutos ap\u00f3s 60\u201390 s fora, descansa e volta a espreitar',
+  'loop': 'volta aos dutos ap\u00f3s um minuto fora, descansa um minuto e volta a espreitar',
   'note1': 'Tudo aqui \u00e9 o m\u00f3dulo de alien de bastidor do pr\u00f3prio jogo (BACKSTAGEPLAYERDETECTION), o mesmo que',
   'note2': 'o alien ambiente usa: mesma IA, mesmos sons, mesmos dutos. O HyperActive Alien s\u00f3 decide quando come\u00e7a e termina.',
   'map_title': 'Onde o Alien ganha trabalho novo',
@@ -78,7 +77,6 @@ L = {
   'legend_fix': 'alien existente mais ativo',
   'spots': [
     (7, 'Sint\u00e9ticos Seegson', ['dep\u00f3sito do Working Joe:', 'desce com muito mais', 'frequ\u00eancia; a cena do rapto', 'sempre acontece, e depois', 'ele ca\u00e7a por um minuto']),
-    (8, 'Ref\u00fagio', ['San Cristobal: ca\u00e7a quando', 'a linha liga; na esta\u00e7\u00e3o', 'do trem espera os bandidos', 'e depois volta atr\u00e1s', 'deles e de voc\u00ea']),
     (10, 'A Armadilha', ['Galleria, a caminho do', 'trem: espreita nos dutos', 'at\u00e9 o trem chegar']),
     (16, 'Transmiss\u00e3o', ['Tech Hub, a caminho da torre', 'de comunica\u00e7\u00f5es: espreita', 'nos dutos o trajeto inteiro']),
     (17, 'Desola\u00e7\u00e3o', ['terminal Spaceflight com a', 'esta\u00e7\u00e3o desabando: entra', 'nos dutos no primeiro', 'tremor']),
@@ -130,8 +128,9 @@ def where(lang):
         o.append(text(x, sy + 5 if on else sy - 18, str(m), 14 if on else 13, BG0 if on else DIM, '700' if on else 'normal'))
     o.append(text(x0 - 30, sy - 44, t['mission'], 14, DIM, anchor='start'))
     # cards
-    cw, ch, cy = 216, 216, 230
-    gap = (W - 60 - 5 * cw) / 4
+    n = len(t['spots'])
+    cw, ch, cy = min(250, (W - 60 - (n - 1) * 16) // n), 216, 230
+    gap = (W - 60 - n * cw) / (n - 1)
     for i, (m, name, lines) in enumerate(t['spots']):
         cx = 30 + i * (cw + gap)
         mx = x0 + (m - 1) * step

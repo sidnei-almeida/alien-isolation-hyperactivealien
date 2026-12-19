@@ -4,27 +4,27 @@
 
 ### The Alien
 
+- **Mission 8 (Haven) is left alone again.** Play-testing showed it has story characters and conversations
+  everywhere: the injured Taylor and Samuels, survivors, and the bandits at the tram station, whose conversation
+  broke with the Alien around. The Alien also never got down anywhere but the station, stayed mute there, and
+  hiding it from the bandits took it off the motion tracker. So the mod no longer changes SCI_HUB, and the walk to the Marshal Bureau (Galleria) has no Alien
+  either. The rule now: never where story characters are around or talking.
 - **You can hear it now.** The Alien's sounds are in a sound bank the game only loads in missions written with an
-  Alien, so the new Aliens in Missions 8, 10, 16 and 17 were mute. Each of those missions now loads it alongside
-  its own sounds, the same way. Mission 7 already did.
+  Alien, so the new Aliens in Missions 10, 16 and 17 were mute. Each of those missions now loads it alongside its
+  own sounds, the same way, and again when the Alien is called, so a save made before installing works too.
+  Mission 7 already loaded it.
 - **Always a way to lose it.** Many of the mod's stretches were built without the Alien and have few hiding
   lockers, or none, so in a tight spot it could keep finding you. Every Alien the mod brings or wakes up, Mission
-  7's included, now gets a breather. After 60 s out of the vents (90 s at the San Cristobal transit, which has
-  lockers nearby) it goes back in through the game's own gentle withdraw. It finishes its search first and is forced
-  back after 45 s more. Then it rests in the vents for 60 s (40 s) before it lurks again, as short as the quick
-  vent times the mod was designed with (30–60 s), so it's a breather, not a break. A hunt started by the story counts as
-  time out. The breather never brings back an Alien the story sent away, and never cancels a hunt the story started.
+  7's included, now gets a breather. After 60 s out of the vents it goes back in through the game's own gentle
+  withdraw. It finishes its search first and is forced back after 45 s more. Then it rests in the vents for 60 s
+  before it lurks again, as short as the quick vent times the mod was designed with (30–60 s), so it's a breather,
+  not a break. A hunt started by the story counts as time out. The breather never brings back an Alien the story
+  sent away, and never cancels a hunt the story started.
+- **Mission 7: the abduction scene plays again.** It also gave up when the survivors sensed the Alien first, and
+  the Alien, following you through the vents, crawled right over them before you reached the door. Now only a
+  survivor killed beforehand cancels it.
 - **Mission 7:** after the abduction scene it still hunts, now until the breather sends it back. Then it lurks on
   the *alert* timer again instead of the mission's HOLD.
-- **Mission 8 (San Cristobal):** play-testing showed the Alien never got down around the transit control, and it
-  left at the station, so it never showed up. Now it arrives hunting when the transit line powers up and hunts
-  again back at the tram station as the armed survivors turn up. It stays until the tram ride. It no longer exists
-  before the line powers up, so it never meets the injured Taylor on the station platform; the game removes her at
-  that same moment.
-- **Mission 8, the bandits at the tram station:** the next play-test had the Alien kill all four before you ever
-  met them (they wait out of sight until you call the tram). Now it slips into the vents as you get back to the
-  station, lurks again once you call the tram and they come in, and hunts when they open fire or pull back.
-- **Mission 8, Seegson Galleria:** the walk to the Marshal Bureau no longer has an Alien.
 - **Mission 10:** no more hunt on the tram platform, a dead end you can't leave until the tram arrives. The Alien
   still lurks there.
 
@@ -32,6 +32,9 @@
 
 - **Update in place.** Running the installer over 0.1.0 (or any version listed in `patches/history.tsv`) restores
   the original file, checks it, and applies the current version. `--status` reports older versions.
+- **Retired levels.** A level the mod no longer changes stays in the manifest with patched = original (SCI_HUB
+  now), so the installer puts the original back over an older version and reports it as *no longer part of
+  HyperActive Alien*.
 - `.edits` files can now carry bytes an older version changed (original = new), so restoring always gets back to
   the original.
 

@@ -22,29 +22,19 @@ GONE = {pin(x) for x in (WITHDRAW, 'force_withdraw_despawn', 'withdraw_hide', 'f
 UNHIDES = {pin(x) for x in (HUNT, RESTORE, 'unhide')}
 # (seconds out of the vents before it is sent back, seconds it then stays in them). The rest is kept to the quick
 # vent times the mod was designed with (Vent_Attract_Time_Max 30-60 s; Bay's ships 90-200): a breather, not a break.
-TIGHT = (60, 60)     # few or no hiding lockers nearby (tools/escape.py)
-ROOMY = (90, 40)     # lockers within ~10 m, like the game's own Alien areas
+TIGHT = (60, 60)     # few or no hiding lockers nearby (tools/escape.py); every stretch below is one
 # level -> list of (story composite, alien, lurk events, hunt events, withdraw events, other links, breather,
 #                   re-alert after rest)
 #   alien: (spawn composite, spawn entity) for a new one, or the name of the story's own one
 #   other links: (entity, output, alien input)
+# Never where story characters are around or talking: an Alien there breaks their scenes (Mission 8's San Cristobal
+# and Galleria stretches were dropped for that, see build.py's RETIRED). Mission 7 is the exception: its Alien and the
+# survivors it takes are the game's own scene.
 PLAN = {
  'SCI_ANDROIDLAB': [(  # Mission 7, Seegson Synthetics: the mission's own alien (see m11.py), tight labs, 5 hiding spots
     'SCRIPT_STORYMISSION\\M11_SAVING_KANE\\M11_PART_01\\M11_PT01',
     'BackstagePlayerDetection_1', [], [], [], [], TIGHT, True)],     # it is HOLD by default: rest ends in ALERT again
- 'SCI_HUB': [(  # Mission 8, San Cristobal: transit control, power, back to the tram station
-    'SCRIPT_STORYMISSION\\M12_TASK_FOR_WAIT\\M12_PART_01\\M12_PT01',
-    ('SCRIPT_AMBIENTMISSION\\SCI_HUB\\AMBIENTMISSION_01\\AMB_01_SCRIPT', 'AlienSpawnPos1'),
-    [],   # not before the line powers up: until then Taylor lies injured at the station (and has a cutscene there)
-    [('ConsoleUsed2ndTime_ActivateTransit', 'on_delay_finished'),   # line powers up; the same event removes Taylor/Samuels
-     ('h_BanditsGetsAgressive', 'on_delay_finished'),               # the bandits open fire: gunfire draws it out
-     ('LogicDelay_BanditsRetreat', 'on_delay_finished')],           # they give up and pull back (60 s after the tram call)
-    [],   # stays until the tram ride: in play-testing it only ever got down at the station (no cutscene there)
-    [('Trigger_ReturnToStation', 'on_entered', 'force_withdraw_hide'),     # the bandits spawn and wait out of sight: it
-     ('LogicDelay_BanditsAreComing', 'on_delay_finished', 'unhide')],      # hunted them all before you ever met them.
-    ROOMY, False)],                                                       # It hides until they come in, then lurks.
- 'HAB_SHOPPINGCENTRE': [
-   (  # Mission 10, Galleria: "trap the creature" -> walk to the transit, wait for the tram. No hunt: the tram
+ 'HAB_SHOPPINGCENTRE': [(  # Mission 10, Galleria: "trap the creature" -> walk to the transit, wait for the tram. No hunt: the tram
       # platform is a dead end you can't leave until the tram comes.
     'SCRIPT_STORYMISSION\\M14_MARLOW_INVESTIGATION\\M14_PART_01\\M14_PT01',
     ('SCRIPT_AMBIENTMISSION\\HAB_SHOPPINGCENTRE\\AMBIENTMISSION_01\\AMB_01_SCRIPT', 'BackstagePlayerDetection'),
@@ -108,8 +98,10 @@ def alien_sound(c, events):
     if any((pin('sound_bank'), alien_str) in pm.get(e, ()) for e in banks): return 'already loaded'
     for s, sp, dp, t in links_of(c):
         if s in banks and sp == pin('sound_bank') and t in named: return 'already loaded'
-    starts = sorted({(s, sp) for s, sp, dp, t in links_of(c) if t in banks and dp == pin('load_bank')})
-    starts = starts or [(E.ent(c, n), pin(p)) for n, p in events]
+    # with the mission's own banks, and again whenever the Alien is called (a save made before the mod was
+    # installed has the mission's banks loaded already and never asks again)
+    starts = sorted({(s, sp) for s, sp, dp, t in links_of(c) if t in banks and dp == pin('load_bank')}
+                    | {(E.ent(c, n), pin(p)) for n, p in events})
     bank = E.add_entity(c, SOUND_BANK, params=[('sound_bank', alien_str), ('trigger_via_pin', true_bool)],
                         is_composite=False)
     var = E.add_entity(c, VAR_STRING, params=[('initial_value', alien_str)], is_composite=False)
