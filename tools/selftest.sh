@@ -14,9 +14,10 @@ python3 -I "$ROOT/tools/make_fixture.py" "$T"   # fake originals, fake patched f
 
 GAME="$T/game/Steam Library/steamapps/common/Alien Isolation"
 pak() { printf '%s' "$GAME/DATA/ENV/PRODUCTION/$1/WORLD/COMMANDS.PAK"; }
-reset_game() {
+reset_game() {  # [van|old]: start from the originals (default) or from an older version of the mod
   rm -rf "$T/game"; mkdir -p "$GAME"; : > "$GAME/AI.exe"
-  for L in LEVEL_A LEVEL_B LEVEL_C LEVEL_D; do mkdir -p "$(dirname "$(pak $L)")"; cp "$T/van/$L" "$(pak $L)"; done
+  for L in LEVEL_A LEVEL_B LEVEL_C; do mkdir -p "$(dirname "$(pak $L)")"; cp "$T/${1:-van}/$L" "$(pak $L)"; done
+  mkdir -p "$(dirname "$(pak LEVEL_D)")"; cp "$T/van/LEVEL_D" "$(pak LEVEL_D)"
   printf 'another mod' | dd of="$(pak LEVEL_D)" bs=1 seek=100 conv=notrunc status=none   # "changed by another mod"
   cp "$(pak LEVEL_D)" "$T/other_D"
 }
@@ -53,6 +54,16 @@ run_suite() {  # name runner game-dir-flag dry-run-flag uninstall-flag
   reset_game
   $run "$GD" "$GAME/AI.exe" >/dev/null 2>&1 || fail "install via the path to AI.exe exited non-zero"
   expect patched "the path to AI.exe itself is accepted too"
+  reset_game old
+  ln "$(pak LEVEL_A)" "$T/game/hardlink_A"
+  $run "$GD" "$GAME" "$DRY" >/dev/null 2>&1 || fail "dry-run over an older version exited non-zero"
+  for L in LEVEL_A LEVEL_B LEVEL_C; do cmp -s "$(pak $L)" "$T/old/$L" || fail "dry-run changed an older version"; done
+  $run "$GD" "$GAME" >/dev/null 2>&1 || fail "update exited non-zero"
+  expect patched "an older version of the mod is updated"
+  cmp -s "$T/game/hardlink_A" "$T/pat/LEVEL_A" || fail "the update replaced the file instead of editing it in place"
+  reset_game old
+  $run "$GD" "$GAME" "$UN" >/dev/null 2>&1 || fail "uninstall of an older version exited non-zero"
+  expect vanilla "uninstall also removes an older version"
 }
 
 run_suite "install.sh" sh_run --game-dir --dry-run --uninstall

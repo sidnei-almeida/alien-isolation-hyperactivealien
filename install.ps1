@@ -224,6 +224,17 @@ function Invoke-HyperActiveAlien {
                     Invoke-WebRequest -UseBasicParsing -Uri "$base/$($r.Level).tail" -OutFile (Join-Path $src "$($r.Level).tail")
                 }
             }
+            # older versions of the mod, so an update can replace them (absent in early releases: then there are none)
+            try { Invoke-WebRequest -UseBasicParsing -Uri "$base/history.tsv" -OutFile (Join-Path $src 'history.tsv') } catch { }
+        }
+        $older = @{}
+        $historyFile = Join-Path $src 'history.tsv'
+        if (Test-Path -LiteralPath $historyFile) {
+            foreach ($line in (Get-Content -LiteralPath $historyFile)) {
+                if (-not $line.Trim() -or $line.StartsWith('#')) { continue }
+                $f = $line -split "`t"
+                $older["$($f[0])`t$($f[2].Trim())"] = $true
+            }
         }
 
         if ($Status) { Say 'Status' } elseif ($Uninstall) { Say 'Restoring the original game files' } else { Say 'Installing' }
@@ -233,7 +244,10 @@ function Invoke-HyperActiveAlien {
             $file = [IO.Path]::Combine($dir, 'DATA', 'ENV', 'PRODUCTION', $r.Level, 'WORLD', 'COMMANDS.PAK')
             if (-not (Test-Path -LiteralPath $file)) { Warn "$($r.Level): COMMANDS.PAK not found, skipped"; $skipped++; continue }
             $cur = Get-Sha $file
-            $state = if ($cur -eq $r.PatchedSha) { 'installed' } elseif ($cur -eq $r.VanillaSha) { 'original' } else { 'other' }
+            $state = if ($cur -eq $r.PatchedSha) { 'installed' }
+                     elseif ($cur -eq $r.VanillaSha) { 'original' }
+                     elseif ($older.ContainsKey("$($r.Level)`t$cur")) { 'older' }
+                     else { 'other' }
 
             if ($state -eq 'other') {
                 if ($Status) { Warn "$($r.Level): changed by something else (another mod, or a different game version)" }
@@ -245,7 +259,9 @@ function Invoke-HyperActiveAlien {
                 continue
             }
             if ($Status) {
-                if ($state -eq 'installed') { Ok "$($r.Level): HyperActive Alien installed" } else { Info "$($r.Level): original game file" }
+                if ($state -eq 'installed') { Ok "$($r.Level): HyperActive Alien installed" }
+                elseif ($state -eq 'older') { Warn "$($r.Level): an older HyperActive Alien version (run the installer to update it)" }
+                else { Info "$($r.Level): original game file" }
                 continue
             }
             if ($Uninstall) {
@@ -255,6 +271,15 @@ function Invoke-HyperActiveAlien {
                 else { Warn "$($r.Level): restore failed, use Steam > Verify integrity of game files"; $failed++ }
             } else {
                 if ($state -eq 'installed') { Ok "$($r.Level): already installed"; continue }
+                if ($state -eq 'older') {
+                    # back to the original first (checked), then the current version
+                    if ($DryRun) { Info "$($r.Level): older version, would be updated (dry-run)"; continue }
+                    if (-not (Restore-Level $r $file $src)) {
+                        Warn "$($r.Level): could not remove the older version, use Steam > Verify integrity of game files"; $failed++
+                    } elseif (Install-Level $r $file $src) { Ok "$($r.Level): updated" }
+                    else { Warn "$($r.Level): update failed, original restored"; $failed++ }
+                    continue
+                }
                 if ($DryRun) { Info "$($r.Level): would be patched (dry-run)"; continue }
                 if (Install-Level $r $file $src) { Ok "$($r.Level): patched" }
                 else { Warn "$($r.Level): patch failed, original restored"; $failed++ }

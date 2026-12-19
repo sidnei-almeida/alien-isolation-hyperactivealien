@@ -53,8 +53,8 @@
 <text x="138.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Working Joe storage area:</text>
 <text x="138.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">comes down much more often;</text>
 <text x="138.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">the abduction scene always</text>
-<text x="138.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">plays, and afterwards it</text>
-<text x="138.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">stays out hunting</text>
+<text x="138.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">plays, then it hunts for a</text>
+<text x="138.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">minute and climbs back in</text>
 <path d="M 480.0 137 L 480.0 170 L 369.0 190 L 369.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
 <rect x="261.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
 <text x="369.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Mission 8</text>
@@ -69,9 +69,8 @@
 <text x="600.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Mission 10</text>
 <text x="600.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">The Trap</text>
 <text x="600.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Galleria, on the way to the</text>
-<text x="600.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">tram: lurks in the vents,</text>
-<text x="600.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">then hunts once you reach</text>
-<text x="600.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">the transit station</text>
+<text x="600.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">tram: lurks in the vents</text>
+<text x="600.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">until the tram arrives</text>
 <path d="M 960.0 137 L 960.0 170 L 831.0 190 L 831.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
 <rect x="723.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
 <text x="831.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Mission 16</text>

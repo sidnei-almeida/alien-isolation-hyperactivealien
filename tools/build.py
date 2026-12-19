@@ -5,9 +5,10 @@
 
 1. Reads each level's COMMANDS.PAK from the game. If HyperActive Alien is installed, the original is rebuilt in
    memory from the current patches first; any other content is refused (restore it with Steam's "Verify integrity").
-2. Applies the changes: tools/m11.py for SCI_ANDROIDLAB, tools/hyperactive.py for the rest.
+2. Applies the changes: tools/m11.py (SCI_ANDROIDLAB only), then tools/hyperactive.py.
 3. Checks every result with tools/validate.py.
-4. Writes patches/ (manifest.tsv, *.edits, *.tail) with tools/make_patches.py.
+4. Writes patches/ (manifest.tsv, history.tsv, *.edits, *.tail) with tools/make_patches.py, keeping older versions
+   recognisable (history.tsv) and restorable (their edited bytes stay in *.edits).
 
 The game files themselves are never written. Needs CATHODELIB_INFO_DAT (see tools/common.py).
 """
@@ -36,7 +37,9 @@ def original(level, data, rows, patches):
         return data  # no previous patch to compare with: trust the file (validate.py still checks the result)
     vs, vh, ps, ph = rows[level]
     if sha(data) == vh: return data
-    if sha(data) == ph:
+    hist = os.path.join(patches, 'history.tsv')
+    older = {l.split('\t')[2].strip() for l in open(hist) if l.startswith(level + '\t')} if os.path.exists(hist) else set()
+    if sha(data) == ph or sha(data) in older:
         d = bytearray(data[:vs])
         for line in open(os.path.join(patches, level + '.edits')):
             if line.strip() and not line.startswith('#'):
@@ -63,13 +66,17 @@ def main():
         for level in LEVELS:
             van = os.path.join(work, level + '.vanilla'); out = os.path.join(work, level + '.patched')
             open(van, 'wb').write(original(level, open(level_pak(level, game), 'rb').read(), rows, a.out))
+            base = van
             if level == 'SCI_ANDROIDLAB':
-                shutil.copyfile(van, out); run(os.path.join(TOOLS, 'm11.py'), out, '--apply')
-            else:
-                run(os.path.join(TOOLS, 'hyperactive.py'), level, van, out)
+                base = os.path.join(work, level + '.m11')
+                shutil.copyfile(van, base); run(os.path.join(TOOLS, 'm11.py'), base, '--apply')
+            print(run(os.path.join(TOOLS, 'hyperactive.py'), level, base, out), end='')
             print(f'{level}: {run(os.path.join(TOOLS, "validate.py"), van, out).strip()}')
             pairs += [level, van, out]
-        print(run(os.path.join(TOOLS, 'make_patches.py'), a.out, *pairs), end='')
+        keep = []
+        if os.path.exists(os.path.join(a.out, 'manifest.tsv')):   # carry the versions being replaced
+            shutil.copytree(a.out, os.path.join(work, 'previous')); keep = ['--keep', os.path.join(work, 'previous')]
+        print(run(os.path.join(TOOLS, 'make_patches.py'), *keep, a.out, *pairs), end='')
         new = manifest(os.path.join(a.out, 'manifest.tsv'))
         print('patches unchanged' if new == rows else f'patches written to {a.out}')
     finally:

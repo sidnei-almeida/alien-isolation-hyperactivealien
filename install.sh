@@ -51,8 +51,8 @@ warn() { printf '\033[1;33m !!\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31m xx\033[0m %s\n' "$*" >&2; exit 1; }
 sha()  { sha256sum "$1" | cut -d' ' -f1; }
 
-for tool in sha256sum dd truncate od; do
-  command -v "$tool" >/dev/null || die "missing tool: $tool (coreutils)"
+for tool in sha256sum dd truncate od awk; do
+  command -v "$tool" >/dev/null || die "missing tool: $tool"
 done
 
 # ---------------------------------------------------------------------------------------------
@@ -146,7 +146,10 @@ else
       curl -fsSL --retry 3 -o "$SRC/$level.tail" "$BASE/$level.tail" || die "download failed: $level.tail"
     fi
   done < "$SRC/manifest.tsv"
+  # older versions of the mod, so an update can replace them (absent in early releases: then there are none)
+  curl -fsSL --retry 3 -o "$SRC/history.tsv" "$BASE/history.tsv" 2>/dev/null || : > "$SRC/history.tsv"
 fi
+HISTORY="$SRC/history.tsv"; [ -f "$HISTORY" ] || HISTORY=/dev/null
 
 # ---------------------------------------------------------------------------------------------
 # 3) Patch helpers
@@ -199,10 +202,12 @@ while IFS=$'\t' read -r level vsize vsha psize psha; do
   cur="$(sha "$f")"
   if [ "$cur" = "$psha" ]; then state="installed"
   elif [ "$cur" = "$vsha" ]; then state="original"
+  elif awk -F'\t' -v l="$level" -v h="$cur" '$1 == l && $3 == h { f = 1 } END { exit !f }' "$HISTORY"; then state="older"
   else state="other"; fi
 
   case "$MODE:$state" in
     status:installed)    ok "$level: HyperActive Alien installed" ;;
+    status:older)        warn "$level: an older HyperActive Alien version (run the installer to update it)" ;;
     status:original)     info "$level: original game file" ;;
     status:other)        warn "$level: changed by something else (another mod, or a different game version)" ;;
     install:installed)   ok "$level: already installed" ;;
@@ -210,7 +215,13 @@ while IFS=$'\t' read -r level vsize vsha psize psha; do
       if [ "$DRY" = 1 ]; then info "$level: would be patched (dry-run)"; continue; fi
       if install_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then ok "$level: patched"; done_n=$((done_n+1))
       else warn "$level: patch failed, original restored"; fail_n=$((fail_n+1)); fi ;;
-    uninstall:installed)
+    install:older)  # back to the original first (checked), then the current version
+      if [ "$DRY" = 1 ]; then info "$level: older version, would be updated (dry-run)"; continue; fi
+      if ! restore_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then
+        warn "$level: could not remove the older version, use Steam > Verify integrity of game files"; fail_n=$((fail_n+1))
+      elif install_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then ok "$level: updated"; done_n=$((done_n+1))
+      else warn "$level: update failed, original restored"; fail_n=$((fail_n+1)); fi ;;
+    uninstall:installed|uninstall:older)
       if [ "$DRY" = 1 ]; then info "$level: would be restored (dry-run)"; continue; fi
       if restore_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then ok "$level: original restored"; done_n=$((done_n+1))
       else warn "$level: restore failed, use Steam > Verify integrity of game files"; fail_n=$((fail_n+1)); fi ;;

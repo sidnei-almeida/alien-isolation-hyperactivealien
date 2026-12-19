@@ -25,13 +25,14 @@ function Hash([string]$p) { (Get-FileHash -Algorithm SHA256 -LiteralPath $p).Has
 function Ok([string]$m) { Write-Host "  ok   $m"; $script:pass++ }
 function Fail([string]$m) { Write-Host "  FAIL $m" -ForegroundColor Red; throw $m }
 
-function Reset-Game {
+function Reset-Game([string]$from = 'van') {   # the originals, or 'old': an older version of the mod
     if (Test-Path -LiteralPath (Join-Path $t 'game')) { Remove-Item -LiteralPath (Join-Path $t 'game') -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $game | Out-Null
     New-Item -ItemType File -Path (Join-Path $game 'AI.exe') | Out-Null
     foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_D') {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent (Pak $l)) | Out-Null
-        Copy-Item -LiteralPath ([IO.Path]::Combine($t, 'van', $l)) -Destination (Pak $l)
+        $sub = if ($l -eq 'LEVEL_D') { 'van' } else { $from }
+        Copy-Item -LiteralPath ([IO.Path]::Combine($t, $sub, $l)) -Destination (Pak $l)
     }
     # LEVEL_D was changed by "another mod": the installer must leave it alone
     $fs = [IO.File]::Open((Pak 'LEVEL_D'), 'Open', 'ReadWrite'); $fs.Position = 100
@@ -82,6 +83,18 @@ try {
     Reset-Game
     if (Run @('-GameDir', (Join-Path $game 'AI.exe'))) { Fail 'install via the path to AI.exe exited non-zero' }
     Expect 'patched' 'the path to AI.exe itself is accepted too'
+    Reset-Game 'old'
+    New-Item -ItemType HardLink -Path ([IO.Path]::Combine($t, 'game', 'hardlink_A')) -Target (Pak 'LEVEL_A') | Out-Null
+    if (Run @('-GameDir', $game, '-DryRun')) { Fail 'dry-run over an older version exited non-zero' }
+    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C') {
+        if ((Hash (Pak $l)) -ne (Hash ([IO.Path]::Combine($t, 'old', $l)))) { Fail 'dry-run changed an older version' }
+    }
+    if (Run @('-GameDir', $game)) { Fail 'update exited non-zero' }
+    Expect 'patched' 'an older version of the mod is updated'
+    if ((Hash ([IO.Path]::Combine($t, 'game', 'hardlink_A'))) -ne (Hash ([IO.Path]::Combine($t, 'pat', 'LEVEL_A')))) { Fail 'the update replaced the file instead of editing it in place' }
+    Reset-Game 'old'
+    if (Run @('-GameDir', $game, '-Uninstall')) { Fail 'uninstall of an older version exited non-zero' }
+    Expect 'vanilla' 'uninstall also removes an older version'
     Write-Host "all $script:pass checks passed"
 } finally {
     Remove-Item -LiteralPath $t -Recurse -Force -ErrorAction SilentlyContinue

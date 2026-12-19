@@ -1,8 +1,37 @@
 # Changelog
 
-## Unreleased (0.1.0, beta)
+## Unreleased (0.2.0, beta)
 
-First public version. In-game play-testing of every stretch is still in progress.
+### The Alien
+
+- **Always a way to lose it.** Many of the mod's stretches were built without the Alien and have few hiding
+  lockers, or none, so in a tight spot it could keep finding you. Every Alien the mod brings or wakes up, Mission
+  7's included, now gets a breather. After 60 s out of the vents (90 s at the San Cristobal transit, which has
+  lockers nearby) it goes back in through the game's own gentle withdraw. It finishes its search first and is forced
+  back after 45 s more. Then it rests for 120 s (90 s) before it lurks again. A hunt started by the story counts as
+  time out. The breather never brings back an Alien the story sent away, and never cancels a hunt the story started.
+- **Mission 7:** after the abduction scene it still hunts, now until the breather sends it back. Then it lurks on
+  the *alert* timer again instead of the mission's HOLD.
+- **Mission 10:** no more hunt on the tram platform, a dead end you can't leave until the tram arrives. The Alien
+  still lurks there.
+
+### Installers
+
+- **Update in place.** Running the installer over 0.1.0 (or any version listed in `patches/history.tsv`) restores
+  the original file, checks it, and applies the current version. `--status` reports older versions.
+- `.edits` files can now carry bytes an older version changed (original = new), so restoring always gets back to
+  the original.
+
+### Tools
+
+- `tools/escape.py` compares each stretch with the game's own Alien areas: distance to lockers and player vents,
+  and room on the navmesh. It uses `tools/world.py` (world positions) and `tools/navmesh.py` (Detour navmesh).
+- `tools/build.py` and `tools/make_patches.py --keep` carry older versions forward. `tools/validate.py` accepts
+  links the original file already has, even when they point at an entity that doesn't exist.
+
+## 0.1.0 (beta) · 2026-12-18
+
+First public version, on `main` (no GitHub release).
 
 ### The Alien
 

@@ -53,8 +53,8 @@
 <text x="138.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">depósito do Working Joe:</text>
 <text x="138.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">desce com muito mais</text>
 <text x="138.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">frequência; a cena do rapto</text>
-<text x="138.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">sempre acontece e depois</text>
-<text x="138.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">ele continua caçando</text>
+<text x="138.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">sempre acontece, e depois</text>
+<text x="138.0" y="418" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">ele caça por um minuto</text>
 <path d="M 480.0 137 L 480.0 170 L 369.0 190 L 369.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
 <rect x="261.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
 <text x="369.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 8</text>
@@ -70,8 +70,7 @@
 <text x="600.0" y="292" text-anchor="middle" font-size="19" font-weight="600" fill="#e6efe8">A Armadilha</text>
 <text x="600.0" y="326" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">Galleria, a caminho do</text>
 <text x="600.0" y="349" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">trem: espreita nos dutos</text>
-<text x="600.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">e caça quando você chega</text>
-<text x="600.0" y="395" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">à estação</text>
+<text x="600.0" y="372" text-anchor="middle" font-size="14" font-weight="normal" fill="#9fb3a5">até o trem chegar</text>
 <path d="M 960.0 137 L 960.0 170 L 831.0 190 L 831.0 226" fill="none" stroke="#8ee36b" stroke-width="2" opacity="0.7"/>
 <rect x="723.0" y="230" width="216" height="216" rx="10" fill="#131c16" stroke="#8ee36b" stroke-width="2"/>
 <text x="831.0" y="264" text-anchor="middle" font-size="15" font-weight="600" fill="#8ee36b">Missão 16</text>

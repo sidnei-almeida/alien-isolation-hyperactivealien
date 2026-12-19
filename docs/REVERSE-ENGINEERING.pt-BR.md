@@ -16,6 +16,7 @@ O arquivo em si só guarda hashes.
 - [Adicionar uma entidade sem reescrever o arquivo inteiro](#adicionar-uma-entidade-sem-reescrever-o-arquivo-inteiro)
 - [Missão 7: quatro links redirecionados](#missão-7-quatro-links-redirecionados)
 - [Os Aliens novos](#os-aliens-novos)
+- [O fôlego](#o-fôlego)
 - [Formato do patch](#formato-do-patch)
 - [Nomes internos das missões](#nomes-internos-das-missões)
 
@@ -79,7 +80,7 @@ Entradas das tabelas:
 | CONNECTIONS | 12 bytes: entidade, offset/4, contagem | registros de link de 16 bytes: id do link, pino de origem, pino de destino, entidade de destino |
 | PARAMETERS | 12 bytes: entidade, offset/4, contagem | refs de 8 bytes: nome do parâmetro, offset/4 do valor |
 | FUNCTIONS | 8 bytes: entidade, guid do tipo de nó ou do composite | |
-| VARIABLES | 12 bytes | |
+| VARIABLES | 12 bytes: entidade, tipo, nome | o nome é o pino que os links de/para uma instância do composite usam |
 | PROXIES | 20 bytes | |
 
 Um valor é um guid de tipo seguido dos dados. Por exemplo, um bool é `f00b7696` seguido de um u32.
@@ -111,7 +112,9 @@ Entradas:
 | `activate` | | cria o Alien (uma vez, até ele sumir) |
 | `deactivate` | | faz ele sumir na hora |
 | `withdraw_despawn` | `#0a482273` | recuo permanente por 45 s, depois some |
-| `force_withdraw_hide` | `#dd94d07f` | força ele para os bastidores e esconde |
+| `withdraw_hide` | | recuo permanente que deixa uma busca em andamento terminar (forçado depois de 45 s); nos dutos, ele fica lá, fora do detector de movimento |
+| `force_withdraw_hide` | `#dd94d07f` | o mesmo, forçado na hora |
+| `unhide` | | encerra o esconderijo: volta ao comportamento normal de bastidor, com a config HOLD ou ALERT conforme `use_backstage_hold` |
 | `CancelWithdraw` | `#4f5d31b8` | config MODERATE: sai dos dutos e caça |
 | `RestoreWithdraw` | `#b41b7956` | volta ao comportamento de recuo |
 | `SetBackstageAlert` | `#ea4dceb8` | aplica a config BACKSTAGEALERT |
@@ -126,7 +129,9 @@ Parâmetros:
 | `spawn_positions` | `#09fe4a55` | |
 
 Saídas: `activated` (no `finished_spawning`), `deactivated`, `entered_backstage`, `exited_backstage` e os eventos
-de varredura.
+de varredura. `entered_backstage` e `exited_backstage` vêm de um `NPC_navmesh_type_monitor` que observa se o Alien
+está na navmesh dos dutos. O `CancelWithdraw` desliga esse monitor (então o par fica mudo enquanto ele caça); a
+família `withdraw_hide` liga de novo.
 
 Dentro dele, o `BackstageAlien` (um `XENOMORPH_NPC`) tem `force_backstage_on_respawn = true` e posição 0. Por
 isso o Alien nasce **nos dutos, na posição da instância do arquétipo**. Depois do spawn, um `LogicGate` em
@@ -182,7 +187,7 @@ tamanho, 20 bytes no total):
 
 | # | Link (origem → destino) | Era | Agora | Efeito |
 |---|---|---|---|---|
-| E1 | `CMD_GoTo_1.succeeded` → `BackstagePlayerDetection_1` | `RestoreWithdraw` | `CancelWithdraw` | depois da cena do rapto ele continua caçando em vez de voltar para os dutos |
+| E1 | `CMD_GoTo_1.succeeded` → `BackstagePlayerDetection_1` | `RestoreWithdraw` | `CancelWithdraw` | depois da cena do rapto ele caça em vez de voltar para os dutos (até o fôlego mandar ele de volta) |
 | E2 | `HAM_PLAYER.on_changed` → … | `HUMANS_UNAVAILABLE.set_true` | `Alerted.set_true` | sobreviventes ficando hostis não cancelam mais a cena. `Alerted` já tinha exatamente esse link, então o novo é uma duplicata inofensiva |
 | E3 | `Hacking_Standalone_1` → `BackstagePlayerDetection_1` | `withdraw_despawn` | `SetBackstageAlert` | o hack não manda mais ele embora; ele entra no timer de alerta |
 | E4 | `VariableBool_scene_started.on_disallowed` → … | `HUMANS_UNAVAILABLE.set_true` | `BackstagePlayerDetection_1.CancelWithdraw` | se os sobreviventes já estiverem mortos, ele sai caçando |
@@ -193,12 +198,65 @@ tamanho, 20 bytes no total):
 |---|---|---|---|---|---|
 | SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | `AlienSpawnPos1` do ambiente | `TerminalPowered.on_delay_finished` | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished` | `Trigger_ReturnToStation.on_entered` |
 | HAB_SHOPPINGCENTRE | `M12_TASK_FOR_WAIT\M12_PART_03\M12_PT03` | `BackstagePlayerDetection` do ambiente | `Checkpoint_MissionPartStart.finished_saving` / `.finished_loading` | | `PlayerCloseToMHQ.on_entered` |
-| HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | `BackstagePlayerDetection` do ambiente | `GetToTransit.on_delay_finished` | `PlayerTriggerBox_1.on_entered` | |
+| HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | `BackstagePlayerDetection` do ambiente | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | `POSM_SpawnPos1` do ambiente | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
 | HAB_AIRPORT | `M32_RACE_TO_FREE_THE_TORRENS\M32_PART_03\M32_PT03` | `AlienSpawnPos1` do ambiente | `PlayerTriggerBox_6.on_entered` | | |
 
 Onde não há link de "ir embora", a troca de fase encerra o Alien junto com todo o resto da fase. O
-`tools/hyperactive.py` é esta tabela em código.
+`tools/hyperactive.py` é esta tabela em código. A versão 0.1.0 também caçava em `PlayerTriggerBox_1.on_entered` na
+Missão 10 (ao chegar à plataforma do trem). É um beco sem saída que você não pode deixar até o trem chegar, então
+a caçada saiu.
+
+## O fôlego
+
+Os trechos acima nunca foram feitos para ter Alien. Muitos têm poucos armários para se esconder, ou nenhum. O
+`tools/escape.py` mede isso contra as áreas do Alien no próprio jogo (mediana a partir de pontos ao longo do
+trecho, armários no mesmo andar):
+
+| Trecho | Armário mais perto | Duto do jogador mais perto | Nenhum dos dois a 15 m |
+|---|---|---|---|
+| Missão 5, hospital (jogo) | 8,1 m | 10,1 m | 12% |
+| Missão 4, Comms (jogo) | 11,2 m | 14,1 m | 8% |
+| Missão 7, Sintéticos Seegson | nenhum | 10,5 m | 32% |
+| Missão 8, trânsito de San Cristobal | 9,9 m | 28,4 m | 23% |
+| Missões 8 / 10, Galleria | nenhum | 14–17 m | 41–60% |
+| Missão 16, saguão da Lorenz SysTech | 35 m | 11,2 m | 33% |
+| Missão 17, terminal Spaceflight | nenhum | 20,0 m | 65% |
+
+O espaço em si não é mais apertado: a área andável da navmesh até 12 m de caminhada é parecida nos dois grupos
+(quase sempre 70–90 m²). O que falta é onde quebrar o contato. Com um Alien que continua vasculhando uma área
+pequena, é assim que fica impossível despistar. Por isso todo Alien em que o mod mexe, inclusive o da Missão 7,
+ganha dois timers `TriggerDelay` do próprio jogo (parâmetro `Sec`, um float; os valores são reaproveitados da tabela
+de parâmetros, que já tem todos eles):
+
+| Link | Por quê |
+|---|---|
+| Alien `.exited_backstage` → OUT `.trigger` | o relógio começa quando ele sai dos dutos |
+| Alien `.entered_backstage` → OUT `.abort` | ele voltou sozinho: nada a fazer |
+| evento da história que começa uma caçada → OUT `.trigger` | o `CancelWithdraw` desliga o monitor por trás do `exited_backstage`, então a própria caçada dispara o relógio |
+| OUT `.delayed_trigger` → Alien `.withdraw_hide`, REST `.trigger` | de volta aos dutos: a busca em andamento pode terminar, forçado depois de 45 s |
+| REST `.delayed_trigger` → Alien `.unhide` | volta a espreitar, com a config normal dele |
+| Alien `.deactivated` → OUT, REST `.abort` | ele sumiu |
+| evento da história em `withdraw_despawn`, `deactivate`, `*_hide`, `force_withdraw_despawn` → OUT, REST `.abort` | a história tirou ele: nunca trazer de volta |
+| evento da história em `CancelWithdraw`, `RestoreWithdraw`, `unhide` → REST `.abort` | a história trouxe ele para fora: não desfazer |
+
+| Onde | OUT | REST |
+|---|---|---|
+| Missão 8, trânsito de San Cristobal (armários por perto) | 90 s | 90 s |
+| todo o resto | 60 s | 120 s |
+
+O Alien da Missão 7 tem `use_backstage_hold = true`, então o `unhide` devolveria ele ao HOLD (fica nos dutos a menos
+que você faça barulho). Mais um atraso, 1 s depois do descanso, chama `SetBackstageAlert` para ele continuar
+descendo sozinho, como o hack (E3) deixou.
+
+Recuar, esconder e `unhide` são o mecanismo do próprio jogo: o script original da Missão 10 em TECH_HUB
+(`M14_PT02`) controla o Alien dele com as mesmas entradas `force_withdraw_hide`, `unhide`, `CancelWithdraw` e
+`RestoreWithdraw`.
+
+As entidades de função entram antes das instâncias de composite em FUNCTIONS, que de qualquer forma não é ordenada
+por id (em SCI_HUB, só 72 dos 1365 composites com mais de duas a têm ordenada). O `tools/validate.py` rejeita link
+para entidade que não existe, a menos que o arquivo original já tenha exatamente aquele link: o `M11_PT01` já vem
+com um (`#9a1b7eb6`, um gatilho que nunca é definido mas tem links para 19 atrasos).
 
 ## Formato do patch
 
@@ -206,7 +264,9 @@ O `patches/manifest.tsv` tem uma linha por fase, separada por tabs: fase, tamanh
 tamanho com patch, SHA-256 com patch.
 
 O `patches/<FASE>.edits` lista as mudanças no lugar, uma por linha: offset decimal, bytes originais (hexa), bytes
-novos (hexa). Linhas começando com `#` são comentários.
+novos (hexa). Linhas começando com `#` são comentários. Uma linha pode manter alguns bytes como estão (original =
+novo): são bytes que uma versão antiga editou e esta não. Gravá-los de volta é o que restaura uma instalação
+antiga.
 
 O `patches/<FASE>.tail` guarda os bytes crus acrescentados depois do fim original do arquivo. Não existe se nada
 for acrescentado.
@@ -215,8 +275,12 @@ for acrescentado.
   conferir o SHA-256 com patch.
 - **Desinstalar:** conferir o SHA-256 com patch, truncar no tamanho original, gravar cada trecho *original* e
   conferir o SHA-256 original.
+- **Atualizar:** o `patches/history.tsv` lista versões antigas de cada arquivo (fase, tamanho, SHA-256). Se o
+  arquivo bater com uma delas, desinstalar como acima (o resultado tem que dar o SHA-256 original) e instalar.
 
-O `tools/check_patches.py` valida o formato: tamanhos, faixas, sobreposições e arquivos órfãos.
+O `tools/make_patches.py --keep PATCHES_ANTIGOS` leva as duas coisas adiante: os arquivos antigos vão para o
+`history.tsv`, e todo byte que o `.edits` antigo tocava continua coberto. O `tools/check_patches.py` valida o
+formato: tamanhos, faixas, sobreposições, o histórico e arquivos órfãos.
 
 ## Nomes internos das missões
 

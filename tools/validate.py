@@ -18,12 +18,14 @@ for r,c in B.comps.items():
     o,n=c['pairs'][6]; ents|={d[o*4+20*i:o*4+20*i+4] for i in range(n)}
     o,n=c['pairs'][3]; ents|={d[o*4+12*i:o*4+12*i+4] for i in range(n)}
     if c['name'].split('\\')[-1] in changed:
-        o,n=c['pairs'][1]
-        for i in range(n):
-            b=o*4+12*i; po,pn=struct.unpack_from('<2I',d,b+4)
-            for k in range(pn):
-                ce=d[po*4+16*k+12:po*4+16*k+16]
-                assert ce in ents, ('dangling link', c['name'], ce.hex())
+        def links(P, comp):
+            o,n=comp['pairs'][1]
+            for i in range(n):
+                b=o*4+12*i; po,pn=struct.unpack_from('<2I',P.d,b+4)
+                for k in range(pn): yield bytes(P.d[b:b+4]), bytes(P.d[po*4+16*k+4:po*4+16*k+16])
+        old=set(links(A,a))   # a few vanilla links already point at entities that don't exist; only new ones count
+        for src,l in links(B,c):
+            assert l[8:12] in ents or (src,l) in old, ('dangling link', c['name'], l[8:12].hex())
 # bytes outside changed records identical?
 diff=[i for i in range(len(A.d)) if A.d[i]!=d[i]]
 print('changed composites',changed,'| changed bytes in original region',len(diff),'| appended',len(d)-len(A.d))

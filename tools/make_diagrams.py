@@ -47,7 +47,7 @@ L = {
   'drop': ('Drops in', ['if it hears or senses you,', 'or on its own after', '200\u2013400 s (game timer)']),
   'hunt': ('Hunt', ['at some spots a later', 'story moment sends it', 'out to search for you']),
   'leave': ('Leaves', ['before scripted scenes and', 'human NPCs it climbs back', 'in; or when the level ends']),
-  'loop': 'loop',
+  'loop': 'back into the vents after 60\u201390 s out, a rest, then lurking again',
   'note1': 'Everything here is the game\u2019s own backstage-alien module (BACKSTAGEPLAYERDETECTION), the same one',
   'note2': 'its ambient alien uses: same AI, same sounds, same vents. HyperActive Alien only decides when it starts and stops.',
   'map_title': 'Where the Alien gets new work',
@@ -55,9 +55,9 @@ L = {
   'legend_new': 'new alien (HyperActive)',
   'legend_fix': 'existing alien made more active',
   'spots': [
-    (7, 'Seegson Synthetics', ['Working Joe storage area:', 'comes down much more often;', 'the abduction scene always', 'plays, and afterwards it', 'stays out hunting']),
+    (7, 'Seegson Synthetics', ['Working Joe storage area:', 'comes down much more often;', 'the abduction scene always', 'plays, then it hunts for a', 'minute and climbs back in']),
     (8, 'Haven', ['San Cristobal transit: lurks', 'while you restore power and', 'hunts once the line is live.', 'Galleria: lurks on the walk', 'to the Marshal Bureau']),
-    (10, 'The Trap', ['Galleria, on the way to the', 'tram: lurks in the vents,', 'then hunts once you reach', 'the transit station']),
+    (10, 'The Trap', ['Galleria, on the way to the', 'tram: lurks in the vents', 'until the tram arrives']),
     (16, 'Transmission', ['Tech Hub, on the way to the', 'comms tower: lurks in the', 'vents for the whole walk']),
     (17, 'Desolation', ['Spaceflight terminal while', 'the station falls apart:', 'enters the vents at the', 'first quake']),
   ],
@@ -69,7 +69,7 @@ L = {
   'drop': ('Desce', ['se ouvir ou sentir voc\u00ea,', 'ou sozinho depois de', '200\u2013400 s (timer do jogo)']),
   'hunt': ('Ca\u00e7a', ['em alguns pontos, um', 'momento depois o manda', 'sair para procurar voc\u00ea']),
   'leave': ('Vai embora', ['antes de cenas e NPCs', 'humanos volta aos dutos;', 'ou quando a fase acaba']),
-  'loop': 'repete',
+  'loop': 'volta aos dutos ap\u00f3s 60\u201390 s fora, descansa e volta a espreitar',
   'note1': 'Tudo aqui \u00e9 o m\u00f3dulo de alien de bastidor do pr\u00f3prio jogo (BACKSTAGEPLAYERDETECTION), o mesmo que',
   'note2': 'o alien ambiente usa: mesma IA, mesmos sons, mesmos dutos. O HyperActive Alien s\u00f3 decide quando come\u00e7a e termina.',
   'map_title': 'Onde o Alien ganha trabalho novo',
@@ -77,9 +77,9 @@ L = {
   'legend_new': 'alien novo (HyperActive)',
   'legend_fix': 'alien existente mais ativo',
   'spots': [
-    (7, 'Sint\u00e9ticos Seegson', ['dep\u00f3sito do Working Joe:', 'desce com muito mais', 'frequ\u00eancia; a cena do rapto', 'sempre acontece e depois', 'ele continua ca\u00e7ando']),
+    (7, 'Sint\u00e9ticos Seegson', ['dep\u00f3sito do Working Joe:', 'desce com muito mais', 'frequ\u00eancia; a cena do rapto', 'sempre acontece, e depois', 'ele ca\u00e7a por um minuto']),
     (8, 'Ref\u00fagio', ['San Cristobal: espreita', 'enquanto voc\u00ea religa a', 'energia, ca\u00e7a quando o', 'tr\u00e2nsito volta. Na Galleria,', 'ronda at\u00e9 o QG dos Marshals']),
-    (10, 'A Armadilha', ['Galleria, a caminho do', 'trem: espreita nos dutos', 'e ca\u00e7a quando voc\u00ea chega', '\u00e0 esta\u00e7\u00e3o']),
+    (10, 'A Armadilha', ['Galleria, a caminho do', 'trem: espreita nos dutos', 'at\u00e9 o trem chegar']),
     (16, 'Transmiss\u00e3o', ['Tech Hub, a caminho da torre', 'de comunica\u00e7\u00f5es: espreita', 'nos dutos o trajeto inteiro']),
     (17, 'Desola\u00e7\u00e3o', ['terminal Spaceflight com a', 'esta\u00e7\u00e3o desabando: entra', 'nos dutos no primeiro', 'tremor']),
   ],
@@ -100,10 +100,12 @@ def flow(lang):
                  title_fill=WARN if k == 'leave' else TXT)
     for i in range(4):
         o.append(arrow(xs[i] + bw + 4, y + bh / 2, xs[i + 1] - 6, y + bh / 2, dim=(i == 3)))
-    # loop: drop -> back to lurk (the game sends it back into the vents after a while)
-    o.append(f'<path d="M {xs[2] + bw / 2} {y + bh + 6} C {xs[2] + bw / 2} {y + bh + 70}, {xs[1] + bw / 2} {y + bh + 70}, '
+    # breather: out of the vents (dropped in or hunting) for a while -> back into them, then lurking again
+    o.append(f'<path d="M {xs[3] + bw / 2} {y + bh + 6} C {xs[3] + bw / 2} {y + bh + 80}, {xs[1] + bw / 2} {y + bh + 80}, '
              f'{xs[1] + bw / 2} {y + bh + 10}" fill="none" stroke="{DIM}" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#arrow-dim)"/>')
-    o.append(text((xs[1] + xs[2] + bw) / 2, y + bh + 92, t['loop'], 14, DIM, italic=True))
+    o.append(f'<line x1="{xs[2] + bw / 2}" y1="{y + bh + 6}" x2="{xs[2] + bw / 2}" y2="{y + bh + 60}" stroke="{DIM}" '
+             f'stroke-width="2.5" stroke-dasharray="6 6"/>')
+    o.append(text((xs[1] + xs[3] + bw) / 2, y + bh + 100, t['loop'], 14, DIM, italic=True))
     o.append(text(W / 2, 380, t['note1'], 15, SUB))
     o.append(text(W / 2, 404, t['note2'], 15, SUB))
     o.append('</svg>')

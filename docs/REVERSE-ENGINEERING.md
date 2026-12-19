@@ -16,6 +16,7 @@ only hashes.
 - [Adding an entity without a full re-serializer](#adding-an-entity-without-a-full-re-serializer)
 - [Mission 7: four link retargets](#mission-7-four-link-retargets)
 - [The new Aliens](#the-new-aliens)
+- [The breather](#the-breather)
 - [Patch format](#patch-format)
 - [Internal mission names](#internal-mission-names)
 
@@ -78,7 +79,7 @@ Table entries:
 | CONNECTIONS | 12 bytes: entity, offset/4, count | link records of 16 bytes: link id, source pin, target pin, target entity |
 | PARAMETERS | 12 bytes: entity, offset/4, count | refs of 8 bytes: parameter name, value offset/4 |
 | FUNCTIONS | 8 bytes: entity, node-type guid or composite guid | |
-| VARIABLES | 12 bytes | |
+| VARIABLES | 12 bytes: entity, type, name | the name is the pin that links to or from an instance of the composite use |
 | PROXIES | 20 bytes | |
 
 A value is a type guid followed by its data. For example, a bool is `f00b7696` followed by a u32.
@@ -110,7 +111,9 @@ Inputs:
 | `activate` | | spawns the Alien (once, until it despawns) |
 | `deactivate` | | despawns it immediately |
 | `withdraw_despawn` | `#0a482273` | permanent withdraw for 45 s, then despawn |
-| `force_withdraw_hide` | `#dd94d07f` | forces it backstage and hides it |
+| `withdraw_hide` | | permanent withdraw that lets a running search finish (forced after 45 s); once in the vents it stays there, off the motion tracker |
+| `force_withdraw_hide` | `#dd94d07f` | the same, forced at once |
+| `unhide` | | ends a hide: back to the normal backstage behaviour, with the HOLD or ALERT config per `use_backstage_hold` |
 | `CancelWithdraw` | `#4f5d31b8` | MODERATE config: leaves the vents and hunts |
 | `RestoreWithdraw` | `#b41b7956` | back to the withdraw behaviour |
 | `SetBackstageAlert` | `#ea4dceb8` | applies the BACKSTAGEALERT config |
@@ -125,7 +128,9 @@ Parameters:
 | `spawn_positions` | `#09fe4a55` | |
 
 Outputs: `activated` (on `finished_spawning`), `deactivated`, `entered_backstage`, `exited_backstage` and the
-sweep events.
+sweep events. `entered_backstage` and `exited_backstage` come from an `NPC_navmesh_type_monitor` that watches whether
+the Alien is on the vent navmesh. `CancelWithdraw` switches that monitor off (so the pair goes quiet while it hunts);
+the `withdraw_hide` family switches it back on.
 
 Inside it, `BackstageAlien` (a `XENOMORPH_NPC`) has `force_backstage_on_respawn = true` and position 0. The Alien
 therefore spawns **in the vents, at the position of the archetype instance**. After spawning, a `LogicGate` on
@@ -177,7 +182,7 @@ all):
 
 | # | Link (source → target) | Was | Now | Effect |
 |---|---|---|---|---|
-| E1 | `CMD_GoTo_1.succeeded` → `BackstagePlayerDetection_1` | `RestoreWithdraw` | `CancelWithdraw` | after the abduction scene it keeps hunting instead of going back to the vents |
+| E1 | `CMD_GoTo_1.succeeded` → `BackstagePlayerDetection_1` | `RestoreWithdraw` | `CancelWithdraw` | after the abduction scene it hunts instead of going back to the vents (until the breather sends it back) |
 | E2 | `HAM_PLAYER.on_changed` → … | `HUMANS_UNAVAILABLE.set_true` | `Alerted.set_true` | survivors turning hostile no longer cancels the scene. `Alerted` already had this exact link, so the new one is a harmless duplicate |
 | E3 | `Hacking_Standalone_1` → `BackstagePlayerDetection_1` | `withdraw_despawn` | `SetBackstageAlert` | the hack no longer sends it away; it goes on the alert timer |
 | E4 | `VariableBool_scene_started.on_disallowed` → … | `HUMANS_UNAVAILABLE.set_true` | `BackstagePlayerDetection_1.CancelWithdraw` | if the survivors are already dead, it comes out hunting |
@@ -188,12 +193,65 @@ all):
 |---|---|---|---|---|---|
 | SCI_HUB | `M12_TASK_FOR_WAIT\M12_PART_01\M12_PT01` | ambient `AlienSpawnPos1` | `TerminalPowered.on_delay_finished` | `ConsoleUsed2ndTime_ActivateTransit.on_delay_finished` | `Trigger_ReturnToStation.on_entered` |
 | HAB_SHOPPINGCENTRE | `M12_TASK_FOR_WAIT\M12_PART_03\M12_PT03` | ambient `BackstagePlayerDetection` | `Checkpoint_MissionPartStart.finished_saving` / `.finished_loading` | | `PlayerCloseToMHQ.on_entered` |
-| HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | ambient `BackstagePlayerDetection` | `GetToTransit.on_delay_finished` | `PlayerTriggerBox_1.on_entered` | |
+| HAB_SHOPPINGCENTRE | `M14_MARLOW_INVESTIGATION\M14_PART_01\M14_PT01` | ambient `BackstagePlayerDetection` | `GetToTransit.on_delay_finished` | | |
 | TECH_HUB | `M29_PLAN_B\M29_PART_04\M29_PT_04` | ambient `POSM_SpawnPos1` | `Door_MED_3.started_opening`, `PreStartMissionSetup_1.LevelLoaded` | | |
 | HAB_AIRPORT | `M32_RACE_TO_FREE_THE_TORRENS\M32_PART_03\M32_PT03` | ambient `AlienSpawnPos1` | `PlayerTriggerBox_6.on_entered` | | |
 
 Where there's no "leave" link, the level change ends the Alien along with everything else on the level.
-`tools/hyperactive.py` is this table in code.
+`tools/hyperactive.py` is this table in code. Version 0.1.0 also hunted at `PlayerTriggerBox_1.on_entered` in
+Mission 10 (reaching the tram platform). That's a dead end you can't leave until the tram arrives, so the hunt was
+dropped.
+
+## The breather
+
+The stretches above were never meant to have an Alien. Many have few hiding lockers, or none at all.
+`tools/escape.py` measures this against the game's own Alien areas (median distance from points along the stretch,
+lockers on the same floor):
+
+| Stretch | Nearest locker | Nearest player vent | Neither within 15 m |
+|---|---|---|---|
+| Mission 5 hospital (game) | 8.1 m | 10.1 m | 12% |
+| Mission 4 Comms (game) | 11.2 m | 14.1 m | 8% |
+| Mission 7 Seegson Synthetics | none | 10.5 m | 32% |
+| Mission 8 San Cristobal transit | 9.9 m | 28.4 m | 23% |
+| Mission 8 / 10 Galleria | none | 14–17 m | 41–60% |
+| Mission 16 Lorenz SysTech lobby | 35 m | 11.2 m | 33% |
+| Mission 17 Spaceflight terminal | none | 20.0 m | 65% |
+
+The space itself is no tighter: the walkable navmesh within 12 m of walking is about the same in both groups
+(mostly 70–90 m²).
+What's missing is somewhere to break contact. With an Alien that keeps searching a small area, that's how you end
+up unable to lose it. So every Alien the mod touches, Mission 7's included, gets two of the game's `TriggerDelay`
+timers (parameter `Sec`, a float; the values are reused from the parameter table, which already has them):
+
+| Link | Why |
+|---|---|
+| Alien `.exited_backstage` → OUT `.trigger` | the clock starts when it drops out of the vents |
+| Alien `.entered_backstage` → OUT `.abort` | it went back by itself: nothing to do |
+| story event that starts a hunt → OUT `.trigger` | `CancelWithdraw` switches off the monitor behind `exited_backstage`, so a hunt starts the clock itself |
+| OUT `.delayed_trigger` → Alien `.withdraw_hide`, REST `.trigger` | back to the vents: the running search may finish, forced after 45 s |
+| REST `.delayed_trigger` → Alien `.unhide` | back to lurking, on its normal config |
+| Alien `.deactivated` → OUT, REST `.abort` | it's gone |
+| story event into `withdraw_despawn`, `deactivate`, `*_hide`, `force_withdraw_despawn` → OUT, REST `.abort` | the story removed it: never bring it back |
+| story event into `CancelWithdraw`, `RestoreWithdraw`, `unhide` → REST `.abort` | the story brought it out: don't undo that |
+
+| Where | OUT | REST |
+|---|---|---|
+| Mission 8 San Cristobal transit (lockers nearby) | 90 s | 90 s |
+| everywhere else | 60 s | 120 s |
+
+Mission 7's Alien has `use_backstage_hold = true`, so `unhide` would put it back on HOLD (stays in the vents unless
+you're loud). One more delay, 1 s after the rest, calls `SetBackstageAlert` so it keeps dropping in by itself,
+as the hack (E3) left it.
+
+Withdraw, hide and unhide are the game's own mechanism: the vanilla script of Mission 10 in TECH_HUB
+(`M14_PT02`) drives its Alien with the same `force_withdraw_hide`, `unhide`, `CancelWithdraw` and
+`RestoreWithdraw` inputs.
+
+The function entities are inserted before the composite instances in FUNCTIONS, which isn't sorted by id anyway
+(in SCI_HUB, only 72 of the 1365 composites with more than two have it sorted). `tools/validate.py` rejects a link to an entity that doesn't
+exist, unless the original file already has that exact link: `M11_PT01` ships with one (`#9a1b7eb6`, a trigger
+that's never defined but links to 19 delays).
 
 ## Patch format
 
@@ -201,7 +259,8 @@ Where there's no "leave" link, the level change ends the Alien along with everyt
 patched SHA-256.
 
 `patches/<LEVEL>.edits` lists the in-place changes, one per line: decimal offset, original bytes (hex), new bytes
-(hex). Lines starting with `#` are comments.
+(hex). Lines starting with `#` are comments. A line may keep some bytes as they are (original = new): those are
+bytes an older version edited and this one doesn't. Writing them back is what restores an older install.
 
 `patches/<LEVEL>.tail` holds the raw bytes appended after the original end of the file. It is absent if nothing is
 appended.
@@ -210,8 +269,12 @@ appended.
   the patched SHA-256.
 - **Uninstall:** check the patched SHA-256, truncate to the original size, write every *original* run, and check the
   original SHA-256.
+- **Update:** `patches/history.tsv` lists older versions of each file (level, size, SHA-256). If the file matches
+  one, uninstall it as above (the result must hash to the original), then install.
 
-`tools/check_patches.py` validates the format: sizes, ranges, no overlaps, and no orphan files.
+`tools/make_patches.py --keep OLD_PATCHES` carries both forward: the old patched files go into `history.tsv`, and
+every byte the old `.edits` touched stays covered. `tools/check_patches.py` validates the format: sizes, ranges, no
+overlaps, the history, and no orphan files.
 
 ## Internal mission names
 
