@@ -19,6 +19,7 @@ O arquivo em si só guarda hashes.
 - [Os Aliens novos](#os-aliens-novos)
 - [O som do Alien](#o-som-do-alien)
 - [O fôlego](#o-fôlego)
+- [A árvore de comportamento](#a-árvore-de-comportamento)
 - [Formato do patch](#formato-do-patch)
 - [Nomes internos das missões](#nomes-internos-das-missões)
 
@@ -140,7 +141,7 @@ isso o Alien nasce **nos dutos, na posição da instância do arquétipo**. Depo
 `use_backstage_hold` aplica uma de duas configs de IA:
 
 - **BACKSTAGEHOLD**: `role_timeout = -1`. Nunca sai dos dutos sozinho.
-- **BACKSTAGEALERT**: `role_timeout` de 200–400 s. Se nada atrair o Alien antes, ele desce sozinho depois desse
+- **BACKSTAGEALERT**: `role_timeout` de 200–400 s (60–120 s com o mod). Se nada atrair o Alien antes, ele desce sozinho depois desse
   tempo. O valor é o mesmo no original e no Bay's Overhaul.
 
 O HyperActive Alien deixa `use_backstage_hold` no padrão (false), então os Aliens dele usam BACKSTAGEALERT.
@@ -213,6 +214,18 @@ das duas portas (`PlayerTriggerBox_Trigger_Scene_alien`, `PlayerTriggerBox_31`, 
 (`TriggerBindCharacter_62` prende ele); `HUMANS_UNAVAILABLE` ainda falso; aí o `ZONE_ALIEN_SCENE` carrega e o
 `Grunt_NPC_Pistol_2` guarda a arma (`CMD_HolsterWeapon_1.success` → `Scene_1.start`). Um sobrevivente morto antes
 disso ainda cancela a cena de vez (`LogicCounter_2` → `VariableBool_scene_started`), e aí o E4 manda o Alien sair.
+
+### Os guardas que congelam na sacada (E6)
+
+Bug do jogo original, relatado desde 2014. Nas prateleiras do depósito (`Scene_3`), o Alien leva um dos três
+sobreviventes (`Grunt_NPC_Pistol_civ1`) e os outros dois (`cv4`, `cv5`) às vezes ficam congelados de vez. A cena dura
+19,400 s, mas a chave `end` fica em 19,367 s, e `end` → `Zone_4.request_unload` descarrega a zona que contém a
+própria cena. A causa provável: quando a zona some antes de esses últimos 33 ms tocarem (um quadro a 30 fps, dois a
+60, três a 100), os dois nunca são soltos do `CMD_PlayAnimation` (`override_all_ai`).
+
+O `tools/m11.py` dispara o mesmo link a partir de `Scene_3.animation_finished` (4 bytes, mesmo tamanho). O original
+já usa essa saída, para `CollisionBarrier_1.disable`. As ordens que acordam os dois continuam vindo depois do
+descarregamento (`Zone_4.on_unloaded` → `LogicOnce_15`). Confirmado em jogo.
 
 ## Os Aliens novos
 
@@ -330,6 +343,27 @@ por id (em SCI_HUB, só 72 dos 1365 composites com mais de duas a têm ordenada)
 para entidade que não existe, a menos que o arquivo original já tenha exatamente aquele link: o `M11_PT01` já vem
 com um (`#9a1b7eb6`, um gatilho que nunca é definido mas tem links para 19 atrasos).
 
+## A árvore de comportamento
+
+O comportamento de todos os personagens fica num arquivo só, `DATA/BINARY_BEHAVIOR/_DIRECTORY_CONTENTS.BML`: XML binário
+com uma tabela de nós e um bloco de textos, em que cada nó aponta para seus textos e seu primeiro filho por offset (o
+`tools/bmlfile.py` traz o layout, e regrava o original byte por byte). O `tools/behaviour.py` acrescenta estes galhos,
+cada um atrás de um `ConditionGameIsDifficulty` para `IRON:3` (Pesadelo):
+
+| Galho | Onde | O quê |
+|---|---|---|
+| `CHECK` | `alien_behave`, antes da resposta de suspeita | o chiado, depois uma caminhada lenta até a última posição percebida |
+| `TRAP_RELEASE` | `alien_behave`, antes do galho de killtrap | encerra a armadilha quando a estadia nos dutos acaba; o jogo espera enquanto houver uma |
+| `DROP`, `TRAP` | `alien_backstage_stalk`, ao lado da ronda | descer para olhar; rondar com killtraps liberadas (no jogo isso fica atrás de uma opção de debug) |
+| `FLANK` | `alien_attack_core`, `alien_threat_aware`, depois do sorteio de 20% do jogo | um segundo sorteio de 50%: 60% no total |
+
+O `check_nodes` só aceita nós iguais a algum que a árvore já tem (mesma classe, mesmos atributos, valores conhecidos),
+fora a checagem de dificuldade. `DROP` e `TRAP` esperam o `killtrap_time` da configuração, então as configs HOLD, em que
+um script segura o Alien nos dutos, recebem `killtrap_time = -1` (nunca).
+
+Em `ALIENCONFIGS`, os valores `near_*_exclusion_radius` são da busca no chão (`AreaSweep`). A distância nos dutos é o
+`min_distance` e o `max_distance` do `BackstageAreaSweep`.
+
 ## Formato do patch
 
 O `patches/manifest.tsv` tem uma linha por fase, separada por tabs: fase, tamanho original, SHA-256 original,
@@ -353,6 +387,13 @@ for acrescentado.
 - **Fase aposentada:** uma fase que esta versão deixa original mantém uma linha no manifesto com patched =
   original, e um `.edits` só com linhas de manter. Sobre uma versão antiga os instaladores desinstalam como acima,
   e avisam que a fase não faz mais parte do mod.
+
+O `patches/ai.tsv` lista os arquivos de IA: nome, caminho, a que o patch se aplica (`game`, ou `bays` para um arquivo do
+Bay's Overhaul), tamanho e SHA-256 originais, tamanho e SHA-256 com o patch. Arquivos que não mudam de tamanho têm um
+`.edits` como acima. A árvore de comportamento tem um `.moves` (offset novo, offset original, tamanho: para onde foi cada
+trecho de bytes originais) e um `.delta.gz`: um byte para cada byte do arquivo novo, que é ou o que somar (mod 256) ao
+byte original que foi parar ali, ou o próprio byte novo. Todo byte original vai para algum lugar, então subtrair devolve
+o original.
 
 O `tools/make_patches.py --keep PATCHES_ANTIGOS` leva as duas coisas adiante: os arquivos antigos vão para o
 `history.tsv`, e todo byte que o `.edits` antigo tocava continua coberto. O `tools/check_patches.py` valida o

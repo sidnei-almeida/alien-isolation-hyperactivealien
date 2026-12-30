@@ -146,7 +146,45 @@ function Set-PakContent([string]$file, $edits, [string]$which, [int64]$truncateT
     } finally { $fs.Close() }
 }
 
+# For a file where everything moves (the behaviour tree). NAME.moves: which original bytes went where; NAME.delta.gz:
+# what to add to each of them, or the new byte itself. Subtracting gives the original back.
+function Set-DeltaContent($row, [string]$file, [string]$src, [string]$which) {
+    $in = New-Object IO.MemoryStream (,[IO.File]::ReadAllBytes((Join-Path $src "$($row.Level).delta.gz")))
+    $gz = New-Object IO.Compression.GZipStream $in, ([IO.Compression.CompressionMode]::Decompress)
+    $mem = New-Object IO.MemoryStream
+    try { $gz.CopyTo($mem) } finally { $gz.Dispose(); $in.Dispose() }
+    [byte[]]$d = $mem.ToArray()
+    [byte[]]$b = [IO.File]::ReadAllBytes($file)
+    if ($which -eq 'New') { [byte[]]$o = $d.Clone(); $want = $row.PatchedSha }
+    else { [byte[]]$o = New-Object byte[] $row.VanillaSize; $want = $row.VanillaSha }
+    foreach ($line in (Get-Content -LiteralPath (Join-Path $src "$($row.Level).moves"))) {
+        if (-not $line.Trim() -or $line.StartsWith('#')) { continue }
+        $f = $line.Trim() -split '\s+'
+        [int]$to = $f[0]; [int]$from = $f[1]; [int]$len = $f[2]
+        if ($which -eq 'New') { for ($k = 0; $k -lt $len; $k++) { $o[$to + $k] = ($d[$to + $k] + $b[$from + $k]) -band 255 } }
+        else { for ($k = 0; $k -lt $len; $k++) { $o[$from + $k] = ($b[$to + $k] - $d[$to + $k]) -band 255 } }
+    }
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try { $got = ([BitConverter]::ToString($hasher.ComputeHash($o)) -replace '-', '').ToLowerInvariant() } finally { $hasher.Dispose() }
+    if ($got -ne $want) { return $false }   # nothing is written unless the result is exactly right
+    try {
+        Write-InPlace $file $o
+        if ((Get-Sha $file) -eq $want) { return $true }
+    } catch { Warn "$($row.Level): $($_.Exception.Message)" }
+    try { Write-InPlace $file $b } catch { }
+    return $false
+}
+
+# Same file, new content: hardlinks keep working.
+function Write-InPlace([string]$file, [byte[]]$bytes) {
+    $fs = [IO.File]::Open($file, [IO.FileMode]::Open, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+    try { $fs.SetLength($bytes.Length); $fs.Write($bytes, 0, $bytes.Length); $fs.Flush() } finally { $fs.Close() }
+}
+
+function Test-Delta($row, [string]$src) { Test-Path -LiteralPath (Join-Path $src "$($row.Level).moves") }
+
 function Install-Level($row, [string]$file, [string]$src) {
+    if (Test-Delta $row $src) { return (Set-DeltaContent $row $file $src 'New') }
     $edits = Read-Edits (Join-Path $src "$($row.Level).edits")
     $tail = $null
     if ($row.PatchedSize -gt $row.VanillaSize) { $tail = [IO.File]::ReadAllBytes((Join-Path $src "$($row.Level).tail")) }
@@ -159,6 +197,7 @@ function Install-Level($row, [string]$file, [string]$src) {
 }
 
 function Restore-Level($row, [string]$file, [string]$src) {
+    if (Test-Delta $row $src) { return (Set-DeltaContent $row $file $src 'Original') }
     $edits = Read-Edits (Join-Path $src "$($row.Level).edits")
     Set-PakContent $file $edits 'Original' $row.VanillaSize $null
     return ((Get-Sha $file) -eq $row.VanillaSha)
@@ -212,11 +251,12 @@ function Invoke-HyperActiveAlien {
 
     try {
         if ($tmp) { Invoke-WebRequest -UseBasicParsing -Uri "$base/manifest.tsv" -OutFile (Join-Path $src 'manifest.tsv') }
-        $rows = foreach ($line in (Get-Content -LiteralPath (Join-Path $src 'manifest.tsv'))) {
+        $rows = @(foreach ($line in (Get-Content -LiteralPath (Join-Path $src 'manifest.tsv'))) {
             if (-not $line.Trim() -or $line.StartsWith('#')) { continue }
             $f = $line -split "`t"
-            [pscustomobject]@{ Level = $f[0]; VanillaSize = [int64]$f[1]; VanillaSha = $f[2]; PatchedSize = [int64]$f[3]; PatchedSha = $f[4] }
-        }
+            [pscustomobject]@{ Level = $f[0]; Path = "DATA/ENV/PRODUCTION/$($f[0])/WORLD/COMMANDS.PAK"; Base = 'game'
+                VanillaSize = [int64]$f[1]; VanillaSha = $f[2]; PatchedSize = [int64]$f[3]; PatchedSha = $f[4] }
+        })
         if ($tmp) {
             foreach ($r in $rows) {
                 Invoke-WebRequest -UseBasicParsing -Uri "$base/$($r.Level).edits" -OutFile (Join-Path $src "$($r.Level).edits")
@@ -224,8 +264,26 @@ function Invoke-HyperActiveAlien {
                     Invoke-WebRequest -UseBasicParsing -Uri "$base/$($r.Level).tail" -OutFile (Join-Path $src "$($r.Level).tail")
                 }
             }
+            # the Alien's AI files (absent in versions before 0.3.0)
+            try { Invoke-WebRequest -UseBasicParsing -Uri "$base/ai.tsv" -OutFile (Join-Path $src 'ai.tsv') } catch { }
             # older versions of the mod, so an update can replace them (absent in early releases: then there are none)
             try { Invoke-WebRequest -UseBasicParsing -Uri "$base/history.tsv" -OutFile (Join-Path $src 'history.tsv') } catch { }
+        }
+        $aiFile = Join-Path $src 'ai.tsv'
+        if (Test-Path -LiteralPath $aiFile) {
+            $rows += @(foreach ($line in (Get-Content -LiteralPath $aiFile)) {
+                if (-not $line.Trim() -or $line.StartsWith('#')) { continue }
+                $f = $line -split "`t"
+                $r = [pscustomobject]@{ Level = $f[0]; Path = $f[1]; Base = $f[2]
+                    VanillaSize = [int64]$f[3]; VanillaSha = $f[4]; PatchedSize = [int64]$f[5]; PatchedSha = $f[6] }
+                if ($tmp) {
+                    $parts = if ($r.VanillaSize -eq $r.PatchedSize) { @('edits') } else { @('moves', 'delta.gz') }
+                    foreach ($part in $parts) {
+                        Invoke-WebRequest -UseBasicParsing -Uri "$base/$($r.Level).$part" -OutFile (Join-Path $src "$($r.Level).$part")
+                    }
+                }
+                $r
+            })
         }
         $older = @{}
         $historyFile = Join-Path $src 'history.tsv'
@@ -241,8 +299,9 @@ function Invoke-HyperActiveAlien {
 
         $skipped = 0; $failed = 0
         foreach ($r in $rows) {
-            $file = [IO.Path]::Combine($dir, 'DATA', 'ENV', 'PRODUCTION', $r.Level, 'WORLD', 'COMMANDS.PAK')
-            if (-not (Test-Path -LiteralPath $file)) { Warn "$($r.Level): COMMANDS.PAK not found, skipped"; $skipped++; continue }
+            $file = Join-Path $dir ($r.Path -replace '/', [IO.Path]::DirectorySeparatorChar)
+            $leaf = Split-Path -Leaf $file
+            if (-not (Test-Path -LiteralPath $file)) { Warn "$($r.Level): $leaf not found, skipped"; $skipped++; continue }
             $cur = Get-Sha $file
             # patched = original: no longer part of the mod, there only to remove older versions
             $retired = ($r.PatchedSha -eq $r.VanillaSha)
@@ -251,10 +310,13 @@ function Invoke-HyperActiveAlien {
                      elseif ($older.ContainsKey("$($r.Level)`t$cur")) { 'older' }
                      else { 'other' }
 
+            if ($state -eq 'other' -and $r.Base -eq 'bays') {   # a correction to Bay's Overhaul, which isn't there
+                Info "$($r.Level): not needed without Bay's Overhaul"; continue
+            }
             if ($state -eq 'other') {
                 if ($Status) { Warn "$($r.Level): changed by something else (another mod, or a different game version)" }
                 else {
-                    Warn "$($r.Level): this COMMANDS.PAK is not the one HyperActive Alien was made for (another mod, or a"
+                    Warn "$($r.Level): this $leaf is not the one HyperActive Alien was made for (another mod, or a"
                     Warn "        different game version). Left untouched."
                     $skipped++
                 }
@@ -296,7 +358,7 @@ function Invoke-HyperActiveAlien {
         Write-Host ''
         if ($Status) { return }
         if ($DryRun) { Say 'Dry run: nothing was changed.'; return }
-        if ($failed -gt 0) { Fail "$failed level(s) failed. Nothing half-done was left behind; see the messages above." }
+        if ($failed -gt 0) { Fail "$failed file(s) failed. Nothing half-done was left behind; see the messages above." }
         if ($Uninstall) {
             Say 'Done. The game files are original again.'
         } else {
@@ -304,7 +366,7 @@ function Invoke-HyperActiveAlien {
             Info 'Uninstall any time with:'
             Info "  & ([scriptblock]::Create((irm https://raw.githubusercontent.com/$Repo/main/install.ps1))) -Uninstall"
             Info 'Steam > Verify integrity of game files also removes it.'
-            if ($skipped -gt 0) { Info "$skipped level(s) were skipped; the rest of the mod works without them." }
+            if ($skipped -gt 0) { Info "$skipped file(s) were skipped; the rest of the mod works without them." }
         }
     } finally {
         if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }

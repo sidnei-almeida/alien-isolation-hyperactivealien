@@ -3,7 +3,36 @@
 
     python3 tools/check_patches.py [patches_dir]
 """
-import os, re, sys
+import gzip, os, re, sys
+
+def check_ai(d):
+    """patches/ai.tsv: the Alien's AI files (format: tools/aifiles.py)."""
+    names = set()
+    for line in open(os.path.join(d, 'ai.tsv')):
+        if line.startswith('#'): continue
+        name, path, base, vs, vh, ps, ph = line.rstrip('\n').split('\t'); vs, ps = int(vs), int(ps)
+        assert re.fullmatch(r'[A-Z0-9_]+', name) and name not in names, name
+        assert re.fullmatch(r'DATA(/[A-Z0-9_]+)+\.BML', path) and base in ('game', 'bays'), name
+        assert re.fullmatch(r'[0-9a-f]{64}', vh) and re.fullmatch(r'[0-9a-f]{64}', ph) and vh != ph, name
+        names.add(name); at = os.path.join(d, name)
+        if vs == ps:
+            end = 0
+            for l in open(at + '.edits'):
+                if l.startswith('#'): continue
+                off, a, b = l.split(); off = int(off)
+                assert len(a) == len(b) and a != b and end <= off and off + len(a) // 2 <= vs, f'{name}: edit at {off}'
+                end = off + len(a) // 2
+            assert end, f'{name}: no edits'
+        else:
+            moves = [tuple(map(int, l.split())) for l in open(at + '.moves') if not l.startswith('#')]
+            assert len(gzip.decompress(open(at + '.delta.gz', 'rb').read())) == ps, f'{name}: delta size'
+            for k, size in ((0, ps), (1, vs)):   # in range, no overlaps; and every original byte moves somewhere
+                end = 0
+                for m in sorted(moves, key=lambda m: m[k]): assert m[k] >= end and m[2] > 0, (name, m); end = m[k] + m[2]
+                assert end <= size, name
+            assert sum(m[2] for m in moves) == vs, f'{name}: original bytes missing'
+        print(f'{name}: {path} OK')
+    return names
 
 def main():
     d = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'patches')
@@ -48,7 +77,8 @@ def main():
         for level, (vh, ph) in current.items():
             assert vh != ph or any(h[0] == level for h in hist), f'{level}: retired without older versions'
         print(f'history: {len(hist)} older file(s) recognised')
-    extra = {f.split('.')[0] for f in os.listdir(d) if f not in ('manifest.tsv', 'history.tsv')} - seen
+    seen |= check_ai(d)
+    extra = {f.split('.')[0] for f in os.listdir(d) if f not in ('manifest.tsv', 'history.tsv', 'ai.tsv')} - seen
     assert not extra, f'files without a manifest entry: {extra}'
     print('patches OK')
 

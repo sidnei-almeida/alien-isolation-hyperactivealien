@@ -27,8 +27,12 @@ to the comms tower. The Alien isn't scripted to be there, so you just walk. Once
 
 **HyperActive Alien takes those breaks away.** In four missions, the Alien gets into the vents
 when something happens in the story, lets you hear it, and drops out when it senses you or when the game's own
-timer runs out. Before a cutscene it climbs back in and leaves. It's the game's own
-Alien in every way: same AI, same vents, same sounds, same timers. The mod only decides **when** it shows up.
+timer runs out. Before a cutscene it climbs back in and leaves. It's the game's own Alien: same vents, same sounds,
+same animations.
+
+**On Nightmare it also gets bolder, in every mission.** It no longer sits in the vents until you make a noise: it
+drops in to look around, sets traps, circles behind you, and comes to check when it half-spots you.
+[What's new on Nightmare](#a-bolder-alien-on-nightmare).
 
 ```bash
 # Linux (Steam / Proton)
@@ -53,6 +57,7 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 
 - [Highlights](#highlights)
 - [Where the Alien shows up](#where-the-alien-shows-up)
+- [A bolder Alien on Nightmare](#a-bolder-alien-on-nightmare)
 - [Design rules](#design-rules)
 - [How it works](#how-it-works)
 - [Requirements](#requirements)
@@ -70,6 +75,8 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
 
 - **No more safe errands.** New Alien stretches in Missions 10, 15 and 17, a much more active Alien in
   Mission 7, and in Mission 5 it comes back sooner after taking Dr Kuhlman. The quiet parts of the story are the ones it now visits.
+- **A bolder Alien on Nightmare.** Staying quiet no longer means staying safe: it drops from a vent near you now and
+  then, waits above one, flanks more, and walks over to check what it half-saw.
 - **Feels like the game.** Each Alien is started by a story event (power coming back, a door opening, the station
   shaking) and uses the game's own backstage-alien module, the same one its ambient Alien uses. You hear it in the
   vents with the vanilla spawn sound before anything happens.
@@ -82,9 +89,9 @@ SHA-256 before and after, and undo themselves just as cleanly. [More below](#ins
   again. Get out of sight, keep quiet, and it goes. Not for long, though.
 - **Nothing on screen changes.** No new HUD, text, markers or objectives. A viewer can't tell the game is modded
   until the Alien drops out of a vent where it never used to.
-- **Plays well with your mods.** It patches five level script files and nothing else. Bay's Overhaul and other AI
-  tuning mods apply to these Aliens too. Files changed by another mod are detected and left alone.
-- **Safe install, clean uninstall.** The data is 33 KB of byte patches, checked by SHA-256 before and after. The
+- **Plays well with your mods.** It patches five level script files, the Alien's behaviour tree and a few of its
+  settings. Bay's Overhaul applies to these Aliens too. Files changed by another mod are detected and left alone.
+- **Safe install, clean uninstall.** The data is 62 KB of byte patches, checked by SHA-256 before and after. The
   uninstall restores the original files byte for byte. Files are edited in place, so mod-manager hardlinks keep
   working.
 - **Updates in place.** Running the installer again replaces an older version of the mod with the current one.
@@ -124,6 +131,28 @@ stretch doesn't hunt any more: the tram platform is a dead end you can't leave u
 | 15 (the Anesidora) | A ship interior without the vent network the backstage Alien needs. The walk to the comms tower that ends this mission has an Alien (see above). |
 | All the others | The vanilla game already gives the Alien that ground. |
 
+## A bolder Alien on Nightmare
+
+These are in every mission with an Alien, on **Nightmare** only. They are built from the game's own behaviours, and
+they never run while the story holds the Alien in the vents.
+
+| What it does | When |
+|---|---|
+| **Drops in to look around** | While it patrols the vents 5–14 m from you, it sometimes comes down from a vent beside or behind you, looks around for a few seconds and climbs back. If it senses you while it's down, it attacks. At most once every two minutes. |
+| **Sets a trap** | On about a third of its stays in the vents it waits above one, for as long as a normal stay. The game only did this after you drove it off. |
+| **Comes to check** | When it half-spots you from 6–16 m, it hisses, walks slowly to where it sensed you and looks around. The original stops at the hiss. |
+| **Flanks more** | It goes round through the vents to come out behind you 60% of the time instead of 20%. |
+
+Traps and flanking still unlock as the Alien learns from you, the way the game does it.
+
+**On every difficulty**, where the Alien is on the game's *alert* setting (Mission 6, and most of the stretches above),
+it comes down by itself after 60–120 s in the vents instead of 200–400 s, and stays within 30 m of you up there
+instead of 35 m.
+
+**With Bay's Overhaul, on Nightmare**, it searches closer to you: Bay's adds 5 m to the distance it keeps while it
+searches the floor, and this takes that back to the game's own (0–21 m, then 0–16 m on alert). Bay's wider search
+area stays.
+
 ## Design rules
 
 The goal was never "more spawns". It was an Alien that seems to have been there all along. Every spot follows
@@ -134,8 +163,8 @@ the same rules:
 2. **Heard before seen.** It always arrives backstage (in the vents) with the game's own spawn sound. You get
    the warning the game always gives.
 3. **The game's rules decide when it drops in.** If it hears or senses you it comes down. Otherwise the game's own
-   alert timer (200–400 s in both vanilla and Bay's Overhaul) brings it out by itself. Nothing is forced on a
-   schedule.
+   alert timer (60–120 s here, 200–400 s in vanilla and Bay's Overhaul) brings it out by itself. On Nightmare it may
+   also drop in for a quick look when it's close. Nothing is forced on a schedule.
 4. **Always an exit.** Before scripted scenes it withdraws through the game's own withdraw logic, and nothing
    survives a level change. It never sits in a cutscene or a story conversation, and it's never sent where story
    characters are around or talking. Mission 7 is the game's own exception: there the Alien and the survivors it
@@ -175,8 +204,11 @@ HyperActive Alien uses it in two ways:
   restore) cancels whatever is pending. So the breather never brings back an Alien the story removed, and never
   undoes a hunt the story started.
 
-The new tables are appended at the end of the file and the edited composite's header is repointed to them.
-Everything else in the file stays byte for byte the same: per level, 14–34 bytes change, plus 1–23 KB appended.
+**The Alien's AI files** are in `DATA/BINARY_BEHAVIOR` (the behaviour tree) and `DATA/ALIENCONFIGS`. The new moves are
+extra branches in the tree, made only of nodes the game already has, and each one starts by checking for Nightmare.
+
+In the level scripts, the new tables are appended at the end of the file and the edited composite's header is repointed to them.
+Everything else in those files stays byte for byte the same: per level, 14–34 bytes change, plus 1–23 KB appended.
 
 Every result is checked by `tools/validate.py`: tables stay sorted and unique, the composite-instance ranges stay
 contiguous, no link points to an entity that doesn't exist, and only the intended composites change. The format
@@ -239,7 +271,7 @@ With options:
    `libraryfolders.vdf` on Windows, and the native, Flatpak and Snap Steam folders plus `libraryfolders.vdf` on
    Linux. If the game isn't there, **a folder picker opens**: the standard folder dialog on Windows, zenity or
    kdialog on Linux, or a prompt in the terminal. You can pick the game folder or `AI.exe` itself.
-2. **Get the patch data**, 49 KB from this repository. When run from a clone or a downloaded ZIP, they use the
+2. **Get the patch data**, 65 KB from this repository. When run from a clone or a downloaded ZIP, they use the
    bundled `patches/` folder and need no internet.
 3. **Check each of the six level files** (`COMMANDS.PAK` of SCI_HOSPITALUPPER, SCI_ANDROIDLAB, SCI_HUB,
    HAB_SHOPPINGCENTRE, TECH_HUB and HAB_AIRPORT) by SHA-256:
@@ -251,7 +283,10 @@ With options:
      part of the mod: there an older version is just put back to the original.
    - **anything else** (another mod, another game version): **not touched**, with a warning. The other levels
      still install.
-4. **Nothing else.** No DLLs, no ASI loader, no settings files, no backup copies left behind. The patch itself
+4. **Do the same for five AI files**: the behaviour tree (`BINARY_BEHAVIOR/_DIRECTORY_CONTENTS.BML`), three Alien
+   settings (`ALIENCONFIGS/BACKSTAGEALERT`, `BACKSTAGEHOLD` and `BACKSTAGEHOLD_MILD`) and, only if Bay's Overhaul is
+   installed, its Nightmare settings (`DIFFICULTYSETTINGS/IRON.BML`).
+5. **Nothing else.** No DLLs, no ASI loader, no new files, no backup copies left behind. The patch itself
    carries the original bytes for the uninstall.
 
 ### Manual install (offline)
@@ -267,7 +302,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1  # Windows
 ```
 
 The patch format is plain text plus raw bytes ([documented here](docs/REVERSE-ENGINEERING.md#patch-format)), so
-it can also be applied with any hex editor.
+the level patches can also be applied with any hex editor.
 
 ## Playing
 
@@ -294,7 +329,7 @@ curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hype
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -Uninstall
 ```
 
-The level files go back to the original, byte for byte, checked by SHA-256. Steam's **Verify integrity of game
+The files go back to the original (Bay's Overhaul's Nightmare file back to Bay's), byte for byte, checked by SHA-256. Steam's **Verify integrity of game
 files** also removes the mod. Keep in mind it also reverts every other mod that changed game files.
 
 ## Troubleshooting
@@ -303,7 +338,9 @@ files** also removes the mod. Keep in mind it also reverts every other mod that 
 |---|---|
 | *Alien: Isolation was not found in your Steam libraries* | Pick the folder in the dialog, or pass `--game-dir` / `-GameDir`. |
 | *Alien: Isolation is running* | Close the game (on Linux, wait for Proton to exit) and run it again. |
-| *this COMMANDS.PAK is not the one HyperActive Alien was made for* | Another mod changed that level's script, or the game files differ from Steam's. Remove the other mod or verify the game files, then install again. The other levels work regardless. |
+| *this COMMANDS.PAK* (or *.BML*) *is not the one HyperActive Alien was made for* | Another mod changed that file, or the game files differ from Steam's. Remove the other mod or verify the game files, then install again. The rest works regardless. |
+| *IRON: not needed without Bay's Overhaul* | Nothing is wrong: that file is only a correction to Bay's. |
+| You installed or updated Bay's Overhaul after this mod | Its files replaced some of these. Run the installer again. |
 | *patch failed, original restored* / access denied (Windows) | The file couldn't be written. Run PowerShell as administrator if the game is under `Program Files`. |
 | The Alien never shows up | Run with `--status` / `-Status` to confirm the five levels say *installed* (SCI_HUB says *original*: Mission 8 is no longer part of the mod). Remember the stretch starts at its story moment, and a mid-stretch save may skip it. |
 | The game updated or Steam verified the files | The mod is gone along with the changes. Run the installer again. |
@@ -312,8 +349,11 @@ files** also removes the mod. Keep in mind it also reverts every other mod that 
 
 ## Compatibility
 
-- **Bay's Overhaul:** compatible, and the recommended pairing. Bay's changes *how* the Alien behaves (its AI
-  configs) and HyperActive changes *where and when* it shows up, so the two stack.
+- **Bay's Overhaul:** compatible, and the recommended pairing. Bay's sets the Alien's numbers, HyperActive changes
+  *where and when* it shows up and adds moves on Nightmare. They share four settings files; the changes there are
+  listed [above](#a-bolder-alien-on-nightmare).
+- **Mods that replace the Alien's behaviour tree** (`BINARY_BEHAVIOR/_DIRECTORY_CONTENTS.BML`, Real Xeno for example)
+  conflict with the Nightmare moves. The installer detects it and leaves that file alone; the rest installs.
 - **Mods that replace `COMMANDS.PAK`** of SCI_ANDROIDLAB, SCI_HUB, HAB_SHOPPINGCENTRE, TECH_HUB or HAB_AIRPORT
   (for example, other Alien spawn mods) conflict on that level. The installer detects it and skips that level.
 - **Graphics, texture, HUD, subtitle, camera, input and ASI mods**
@@ -323,7 +363,8 @@ files** also removes the mod. Keep in mind it also reverts every other mod that 
 - **Mod managers (Vortex and others):** these level scripts aren't part of most mods, and the files are
   edited in place, so existing hardlink deployments are untouched. If a manager later deploys its own copy of one
   of these files, run the installer again.
-- **Difficulty and DLC:** all difficulties. The DLC missions aren't touched.
+- **Difficulty and DLC:** the mission changes are on all difficulties, the new moves on Nightmare. The DLC levels aren't
+  touched, but they use the same AI files, so the Alien's changes should reach them too (not tested).
 
 ## Building from source
 
@@ -343,10 +384,12 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
 
 | Path | What it is |
 |---|---|
-| `patches/` | What the installers apply: `manifest.tsv` (sizes and SHA-256 of each file before and after), `<LEVEL>.edits`, `<LEVEL>.tail`, and `history.tsv` (older versions they can update) |
+| `patches/` | What the installers apply: `manifest.tsv` (sizes and SHA-256 of each file before and after), `<LEVEL>.edits`, `<LEVEL>.tail`, and `history.tsv` (older versions they can update). `ai.tsv` and its `.edits`, `.moves` and `.delta.gz` are the AI files |
 | `tools/hyperactive.py` | The plan: which Alien goes where, which story events start, send out and withdraw it, and each one's breather |
 | `tools/m09.py` | Mission 5: the Alien's config after Kuhlman |
 | `tools/m11.py` | The five Mission 7 link retargets |
+| `tools/behaviour.py`, `tools/aifiles.py` | The Nightmare moves, and all AI file changes with their patches |
+| `tools/bmlfile.py` | BML (binary XML) reader and writer |
 | `tools/pakedit.py` | Adds entities, parameters and links to a composite by appending tables |
 | `tools/pak2.py`, `tools/sg.py` | `COMMANDS.PAK` reader, ShortGuid hash |
 | `tools/validate.py` | Structural checks on a patched file |
@@ -366,6 +409,8 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
   mod was designed around.
 - [**Prepare to die all time**](https://www.nexusmods.com/alienisolation/mods/30): the idea that started this,
   that the Alien should turn up where the game lets you relax.
+- **Real Xeno** by Elusive62: the ideas of the drop, the trap, the flanking and the slow approach. This is a separate
+  implementation and has none of its files.
 - Sister mods: [CameraAlien](https://github.com/sidnei-almeida/alien-isolation-cameraalien) (gamepad camera) and
   [VozAlien](https://github.com/sidnei-almeida/alien-isolation-vozalien) (the Alien hears your microphone).
 
@@ -373,7 +418,7 @@ pwsh tools/selftest.ps1    # install.ps1 end to end against a fake game
 
 HyperActive Alien is an unofficial fan modification. It is not affiliated with or endorsed by SEGA, Creative
 Assembly or 20th Century Studios. Alien: Isolation and all related marks belong to their respective owners. No
-game files are distributed: the patches are 49 KB of edits to five level scripts, applied to your own copy.
+game files are distributed: the patches are 65 KB of edits to level scripts and AI files, applied to your own copy.
 
 ## License
 

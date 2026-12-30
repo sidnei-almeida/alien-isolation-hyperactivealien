@@ -51,7 +51,7 @@ warn() { printf '\033[1;33m !!\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31m xx\033[0m %s\n' "$*" >&2; exit 1; }
 sha()  { sha256sum "$1" | cut -d' ' -f1; }
 
-for tool in sha256sum dd truncate od awk; do
+for tool in sha256sum dd truncate od awk gzip; do
   command -v "$tool" >/dev/null || die "missing tool: $tool"
 done
 
@@ -146,6 +146,16 @@ else
       curl -fsSL --retry 3 -o "$SRC/$level.tail" "$BASE/$level.tail" || die "download failed: $level.tail"
     fi
   done < "$SRC/manifest.tsv"
+  # the Alien's AI files (absent in versions before 0.3.0)
+  if curl -fsSL --retry 3 -o "$SRC/ai.tsv" "$BASE/ai.tsv" 2>/dev/null; then
+    while IFS=$'\t' read -r name _ _ vsize _ psize _; do
+      case "$name" in ''|\#*) continue ;; esac
+      if [ "$vsize" = "$psize" ]; then parts="edits"; else parts="moves delta.gz"; fi
+      for part in $parts; do
+        curl -fsSL --retry 3 -o "$SRC/$name.$part" "$BASE/$name.$part" || die "download failed: $name.$part"
+      done
+    done < "$SRC/ai.tsv"
+  else rm -f "$SRC/ai.tsv"; fi
   # older versions of the mod, so an update can replace them (absent in early releases: then there are none)
   curl -fsSL --retry 3 -o "$SRC/history.tsv" "$BASE/history.tsv" 2>/dev/null || : > "$SRC/history.tsv"
 fi
@@ -172,21 +182,51 @@ apply_edits() {  # file edits column(2=original, 3=new)
   done < "$2"
 }
 
+# For a file where everything moves (the behaviour tree). NAME.moves: which original bytes went where; NAME.delta.gz:
+# what to add to each of them, or the new byte itself. Subtracting gives the original back.
+apply_delta() {  # file name direction(new|original) expected-sha
+  local out="$TMP/delta.out" line
+  gzip -dc "$SRC/$2.delta.gz" > "$TMP/delta.in" || return 1
+  LC_ALL=C awk -v dir="$3" '
+    FNR == 1 { part++ }
+    part == 1 { if ($0 !~ /^#/ && NF == 3) { m++; to[m] = $1; from[m] = $2; len[m] = $3 } next }
+    part == 2 { for (i = 1; i <= NF; i++) d[nd++] = $i; next }
+    { for (i = 1; i <= NF; i++) b[nb++] = $i }
+    END {
+      if (dir == "new") {
+        n = nd
+        for (j = 1; j <= m; j++) for (k = 0; k < len[j]; k++) d[to[j]+k] = (d[to[j]+k] + b[from[j]+k]) % 256
+        for (i = 0; i < n; i++) o[i] = d[i]
+      } else {
+        for (j = 1; j <= m; j++) for (k = 0; k < len[j]; k++) { o[from[j]+k] = (b[to[j]+k] - d[to[j]+k] + 256) % 256; n++ }
+      }
+      for (i = 0; i < n; i++) printf "\\x%02x%s", o[i], (i % 64 == 63 ? "\n" : "")
+      print ""
+    }' "$SRC/$2.moves" <(od -An -v -tu1 "$TMP/delta.in") <(od -An -v -tu1 "$1") > "$TMP/delta.hex" || return 1
+  while IFS= read -r line; do printf '%b' "$line"; done < "$TMP/delta.hex" > "$out"
+  [ "$(sha "$out")" = "$4" ] || return 1     # nothing is written unless the result is exactly right
+  cp "$1" "$TMP/delta.before" || return 1
+  if cat "$out" > "$1" && [ "$(sha "$1")" = "$4" ]; then return 0; fi   # in place, so hardlinks keep working
+  cat "$TMP/delta.before" > "$1"; return 1
+}
+
 install_level() {  # level file vsize vsha psize psha
   local level="$1" f="$2" vsize="$3" psize="$5" psha="$6"
+  if [ -f "$SRC/$level.moves" ]; then apply_delta "$f" "$level" new "$psha"; return; fi
   apply_edits "$f" "$SRC/$level.edits" 3 || { restore_level "$@"; return 1; }
   if [ "$psize" -gt "$vsize" ]; then cat "$SRC/$level.tail" >> "$f"; fi
   if [ "$(sha "$f")" != "$psha" ]; then restore_level "$@"; return 1; fi
 }
 restore_level() {  # level file vsize vsha psize psha
   local level="$1" f="$2" vsize="$3" vsha="$4"
+  if [ -f "$SRC/$level.moves" ]; then apply_delta "$f" "$level" original "$vsha"; return; fi
   truncate -s "$vsize" "$f"
   apply_edits "$f" "$SRC/$level.edits" 2 || return 1
   [ "$(sha "$f")" = "$vsha" ]
 }
 
 # ---------------------------------------------------------------------------------------------
-# 4) Go through the levels
+# 4) Go through the levels, then the AI files
 # ---------------------------------------------------------------------------------------------
 case "$MODE" in
   install)   say "Installing" ;;
@@ -195,15 +235,17 @@ case "$MODE" in
 esac
 
 done_n=0 skip_n=0 fail_n=0
-while IFS=$'\t' read -r level vsize vsha psize psha; do
-  case "$level" in ''|\#*) continue ;; esac
-  f="$GAME_DIR/DATA/ENV/PRODUCTION/$level/WORLD/COMMANDS.PAK"
-  if [ ! -f "$f" ]; then warn "$level: COMMANDS.PAK not found, skipped"; skip_n=$((skip_n+1)); continue; fi
+process() {  # level file vsize vsha psize psha base(game|bays)
+  local level="$1" f="$2" vsize="$3" vsha="$4" psize="$5" psha="$6" base="$7" cur state retired
+  if [ ! -f "$f" ]; then warn "$level: ${f##*/} not found, skipped"; skip_n=$((skip_n+1)); return 0; fi
   cur="$(sha "$f")"
   if [ "$cur" = "$psha" ]; then state="installed"
   elif [ "$cur" = "$vsha" ]; then state="original"
   elif awk -F'\t' -v l="$level" -v h="$cur" '$1 == l && $3 == h { f = 1 } END { exit !f }' "$HISTORY"; then state="older"
   else state="other"; fi
+  if [ "$state" = other ] && [ "$base" = bays ]; then   # a correction to Bay's Overhaul, which isn't there
+    info "$level: not needed without Bay's Overhaul"; return 0
+  fi
   retired=0   # patched = original: no longer part of the mod, there only to remove older versions
   if [ "$psha" = "$vsha" ]; then
     retired=1
@@ -219,11 +261,11 @@ while IFS=$'\t' read -r level vsize vsha psize psha; do
     status:other)        warn "$level: changed by something else (another mod, or a different game version)" ;;
     install:installed)   ok "$level: already installed" ;;
     install:original)
-      if [ "$DRY" = 1 ]; then info "$level: would be patched (dry-run)"; continue; fi
+      if [ "$DRY" = 1 ]; then info "$level: would be patched (dry-run)"; return 0; fi
       if install_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then ok "$level: patched"; done_n=$((done_n+1))
       else warn "$level: patch failed, original restored"; fail_n=$((fail_n+1)); fi ;;
     install:older)  # back to the original first (checked), then the current version
-      if [ "$DRY" = 1 ]; then info "$level: older version, would be updated (dry-run)"; continue; fi
+      if [ "$DRY" = 1 ]; then info "$level: older version, would be updated (dry-run)"; return 0; fi
       if ! restore_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then
         warn "$level: could not remove the older version, use Steam > Verify integrity of game files"; fail_n=$((fail_n+1))
       elif install_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then
@@ -232,26 +274,37 @@ while IFS=$'\t' read -r level vsize vsha psize psha; do
         done_n=$((done_n+1))
       else warn "$level: update failed, original restored"; fail_n=$((fail_n+1)); fi ;;
     uninstall:installed|uninstall:older)
-      if [ "$DRY" = 1 ]; then info "$level: would be restored (dry-run)"; continue; fi
+      if [ "$DRY" = 1 ]; then info "$level: would be restored (dry-run)"; return 0; fi
       if restore_level "$level" "$f" "$vsize" "$vsha" "$psize" "$psha"; then ok "$level: original restored"; done_n=$((done_n+1))
       else warn "$level: restore failed, use Steam > Verify integrity of game files"; fail_n=$((fail_n+1)); fi ;;
     uninstall:original)  ok "$level: already original" ;;
     *:other)
-      warn "$level: this COMMANDS.PAK is not the one HyperActive Alien was made for (another mod, or a"
+      warn "$level: this ${f##*/} is not the one HyperActive Alien was made for (another mod, or a"
       warn "        different game version). Left untouched."
       skip_n=$((skip_n+1)) ;;
   esac
+}
+
+while IFS=$'\t' read -r level vsize vsha psize psha; do
+  case "$level" in ''|\#*) continue ;; esac
+  process "$level" "$GAME_DIR/DATA/ENV/PRODUCTION/$level/WORLD/COMMANDS.PAK" "$vsize" "$vsha" "$psize" "$psha" game
 done < "$SRC/manifest.tsv"
+if [ -f "$SRC/ai.tsv" ]; then
+  while IFS=$'\t' read -r name path base vsize vsha psize psha; do
+    case "$name" in ''|\#*) continue ;; esac
+    process "$name" "$GAME_DIR/$path" "$vsize" "$vsha" "$psize" "$psha" "$base"
+  done < "$SRC/ai.tsv"
+fi
 
 echo
 if [ "$MODE" = "status" ]; then exit 0; fi
 if [ "$DRY" = 1 ]; then say "Dry run: nothing was changed."; exit 0; fi
-if [ "$fail_n" -gt 0 ]; then die "$fail_n level(s) failed. Nothing half-done was left behind; see the messages above."; fi
+if [ "$fail_n" -gt 0 ]; then die "$fail_n file(s) failed. Nothing half-done was left behind; see the messages above."; fi
 if [ "$MODE" = "install" ]; then
   say "Done. The Alien is waiting."
   echo "    Uninstall any time with: curl -fsSL https://raw.githubusercontent.com/$REPO/main/install.sh | bash -s -- --uninstall"
   echo "    Steam > Verify integrity of game files also removes it."
-  [ "$skip_n" -gt 0 ] && echo "    $skip_n level(s) were skipped; the rest of the mod works without them."
+  [ "$skip_n" -gt 0 ] && echo "    $skip_n file(s) were skipped; the rest of the mod works without them."
 else
   say "Done. The game files are original again."
 fi

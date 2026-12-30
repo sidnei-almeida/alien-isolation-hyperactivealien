@@ -19,6 +19,7 @@ only hashes.
 - [The new Aliens](#the-new-aliens)
 - [The Alien's sound](#the-aliens-sound)
 - [The breather](#the-breather)
+- [The behaviour tree](#the-behaviour-tree)
 - [Patch format](#patch-format)
 - [Internal mission names](#internal-mission-names)
 
@@ -139,7 +140,7 @@ therefore spawns **in the vents, at the position of the archetype instance**. Af
 `use_backstage_hold` applies one of two AI configs:
 
 - **BACKSTAGEHOLD**: `role_timeout = -1`. It never leaves the vents by itself.
-- **BACKSTAGEALERT**: `role_timeout` 200–400 s. If nothing draws it out, it drops out by itself after that.
+- **BACKSTAGEALERT**: `role_timeout` 200–400 s (60–120 s with the mod). If nothing draws it out, it drops out by itself after that.
   The value is the same in vanilla and in Bay's Overhaul.
 
 HyperActive Alien leaves `use_backstage_hold` at its default (false), so its Aliens use BACKSTAGEALERT.
@@ -208,6 +209,18 @@ two doorways (`PlayerTriggerBox_Trigger_Scene_alien`, `PlayerTriggerBox_31`, a `
 (`TriggerBindCharacter_62` binds it); `HUMANS_UNAVAILABLE` still false; then `ZONE_ALIEN_SCENE` loads and
 `Grunt_NPC_Pistol_2` holsters his gun (`CMD_HolsterWeapon_1.success` → `Scene_1.start`). A survivor killed before
 that still cancels it for good (`LogicCounter_2` → `VariableBool_scene_started`), and then E4 sends the Alien out.
+
+### The guards who freeze on the balcony (E6)
+
+A bug of the original game, reported since 2014. In the storage racks (`Scene_3`), the Alien takes one of three
+survivors (`Grunt_NPC_Pistol_civ1`) and the other two (`cv4`, `cv5`) sometimes stand frozen for good. The scene is
+19.400 s long, but its `end` key is at 19.367 s, and `end` → `Zone_4.request_unload` unloads the zone holding the
+scene itself. The likely cause: when the zone is gone before those last 33 ms have played (one frame at 30 fps, two
+at 60, three at 100), the two are never released from their `CMD_PlayAnimation` (`override_all_ai`).
+
+`tools/m11.py` fires the same link from `Scene_3.animation_finished` instead (4 bytes, same size). The original
+already uses that output, for `CollisionBarrier_1.disable`. The orders that wake the two up still follow the unload
+(`Zone_4.on_unloaded` → `LogicOnce_15`). Confirmed in play-testing.
 
 ## The new Aliens
 
@@ -323,6 +336,27 @@ The function entities are inserted before the composite instances in FUNCTIONS, 
 exist, unless the original file already has that exact link: `M11_PT01` ships with one (`#9a1b7eb6`, a trigger
 that's never defined but links to 19 delays).
 
+## The behaviour tree
+
+Every character's behaviour is one file, `DATA/BINARY_BEHAVIOR/_DIRECTORY_CONTENTS.BML`: binary XML with a node table
+and a pool of strings, each node pointing at its strings and its first child by offset (`tools/bmlfile.py` has the
+layout, and writes the original back byte for byte). `tools/behaviour.py` adds these branches, each behind a
+`ConditionGameIsDifficulty` check for `IRON:3` (Nightmare):
+
+| Branch | Where | What |
+|---|---|---|
+| `CHECK` | `alien_behave`, before the suspect response | the hiss, then a slow walk to the last sensed position |
+| `TRAP_RELEASE` | `alien_behave`, before the killtrap branch | ends a trap when the stay in the vents is over; the game waits for as long as it holds one |
+| `DROP`, `TRAP` | `alien_backstage_stalk`, next to the area sweep | come down for a look; sweep with killtraps allowed (the game has this behind a debug switch) |
+| `FLANK` | `alien_attack_core`, `alien_threat_aware`, after the game's own 20% roll | a second roll of 50%: 60% in total |
+
+`check_nodes` only accepts nodes shaped like one the tree already has (same class, same attributes, known values),
+apart from the difficulty check. `DROP` and `TRAP` wait for the config's `killtrap_time`, so the HOLD configs, where a
+script keeps the Alien in the vents, get `killtrap_time = -1` (never).
+
+In `ALIENCONFIGS`, the `near_*_exclusion_radius` values belong to the search on the floor (`AreaSweep`). The distance in
+the vents is `BackstageAreaSweep`'s `min_distance` and `max_distance`.
+
 ## Patch format
 
 `patches/manifest.tsv` has one line per level, tab-separated: level, original size, original SHA-256, patched size,
@@ -345,6 +379,12 @@ appended.
 - **Retired level:** a level this version leaves original keeps a manifest line with patched = original, and an
   `.edits` of keep lines only. Over an older version the installers uninstall it as above, and report the level as
   no longer part of the mod.
+
+`patches/ai.tsv` lists the AI files: name, path, what the patch applies to (`game`, or `bays` for a file of Bay's
+Overhaul), original size and SHA-256, patched size and SHA-256. Same-size files have an `.edits` as above. The behaviour
+tree has a `.moves` (new offset, original offset, length: where each run of original bytes went) and a `.delta.gz`: one
+byte for each byte of the new file, either what to add (mod 256) to the original byte that moved there, or the new byte
+itself. Every original byte moves somewhere, so subtracting gives the original back.
 
 `tools/make_patches.py --keep OLD_PATCHES` carries both forward: the old patched files go into `history.tsv`, and
 every byte the old `.edits` touched stays covered. `tools/check_patches.py` validates the format: sizes, ranges, no

@@ -1,4 +1,6 @@
 *.tail binary
+*.gz binary
+*.moves text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=crlf
 *.edits text eol=lf

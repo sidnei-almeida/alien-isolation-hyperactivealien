@@ -1,6 +1,39 @@
 # Changelog
 
-## Unreleased (0.2.0, beta)
+## Unreleased (0.3.0, beta)
+
+### The Alien
+
+- **New on Nightmare, in every mission: it doesn't wait for a noise any more.** Built from the game's own behaviours,
+  and never while the story holds it in the vents:
+  - it sometimes **drops** from a vent near you, looks around for a few seconds and climbs back;
+  - it sometimes **waits above a vent** while patrolling, not only after you drove it off;
+  - when it half-spots you it **comes to check**, slowly, instead of stopping at the hiss;
+  - it **flanks** through the vents 60% of the time instead of 20%.
+- **The alert setting is quicker** (Mission 6 and most of the mod's stretches, every difficulty): it comes down by
+  itself after 60–120 s in the vents instead of 200–400 s, and stays within 30 m of you up there instead of 35 m.
+- **With Bay's Overhaul, on Nightmare, it searches closer to you:** the 5 m Bay's adds to the distance it keeps while
+  searching are gone. Bay's wider search area stays.
+- **Mission 7: the guards on the balcony don't freeze any more.** A bug of the original game: after the Alien
+  takes one of the three, the other two could stand frozen, more often at high frame rates. The scene was unloaded
+  33 ms before its animation finished; now it waits for the end.
+
+### Installers
+
+- They now also patch five AI files (`patches/ai.tsv`), with the same checks: SHA-256 before and after, in place, and
+  a byte-for-byte uninstall. The one that only corrects Bay's Overhaul is skipped without a warning if Bay's isn't
+  installed.
+- The behaviour tree changes size and everything in it moves, so its patch says where each original byte goes and what
+  to add to it. That keeps it at 13 KB with none of the game's data.
+
+### Tools
+
+- `tools/behaviour.py` (the new moves), `tools/aifiles.py` (all AI file changes and their patches) and
+  `tools/bmlfile.py` (BML reader and writer). `build.py`, `check_patches.py` and the self-tests cover the AI files.
+
+## 0.2.0 (beta) · 2026-12-18
+
+On `main` (no GitHub release).
 
 ### The Alien
 

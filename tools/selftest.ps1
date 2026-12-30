@@ -20,7 +20,11 @@ $game = [IO.Path]::Combine($t, 'game', 'Steam Library', 'steamapps', 'common', '
 $installer = [IO.Path]::Combine($t, 'kit', 'install.ps1')
 $script:pass = 0
 
-function Pak([string]$l) { [IO.Path]::Combine($game, 'DATA', 'ENV', 'PRODUCTION', $l, 'WORLD', 'COMMANDS.PAK') }
+function Pak([string]$l) {
+    if ($l -like 'AI_*') { [IO.Path]::Combine($game, 'DATA', 'AI', "$l.BML") }
+    else { [IO.Path]::Combine($game, 'DATA', 'ENV', 'PRODUCTION', $l, 'WORLD', 'COMMANDS.PAK') }
+}
+$files = 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_E', 'AI_TREE', 'AI_CONF', 'AI_BAYS'
 function Hash([string]$p) { (Get-FileHash -Algorithm SHA256 -LiteralPath $p).Hash }
 function Ok([string]$m) { Write-Host "  ok   $m"; $script:pass++ }
 function Fail([string]$m) { Write-Host "  FAIL $m" -ForegroundColor Red; throw $m }
@@ -29,7 +33,7 @@ function Reset-Game([string]$from = 'van') {   # the originals, or 'old': an old
     if (Test-Path -LiteralPath (Join-Path $t 'game')) { Remove-Item -LiteralPath (Join-Path $t 'game') -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $game | Out-Null
     New-Item -ItemType File -Path (Join-Path $game 'AI.exe') | Out-Null
-    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_D', 'LEVEL_E') {
+    foreach ($l in $files + 'LEVEL_D') {
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent (Pak $l)) | Out-Null
         $sub = if ($l -eq 'LEVEL_D') { 'van' } else { $from }
         Copy-Item -LiteralPath ([IO.Path]::Combine($t, $sub, $l)) -Destination (Pak $l)
@@ -38,14 +42,16 @@ function Reset-Game([string]$from = 'van') {   # the originals, or 'old': an old
     $fs = [IO.File]::Open((Pak 'LEVEL_D'), 'Open', 'ReadWrite'); $fs.Position = 100
     $b = [Text.Encoding]::ASCII.GetBytes('another mod'); $fs.Write($b, 0, $b.Length); $fs.Close()
     $script:otherD = Hash (Pak 'LEVEL_D')
+    [IO.File]::WriteAllText((Pak 'AI_NOBAYS'), 'no Bays Overhaul here')
 }
 
 function Expect([string]$state, [string]$msg) {   # LEVEL_E is retired: its "patched" file is the original
-    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_E') {
+    foreach ($l in $files) {
         $want = if ($state -eq 'patched') { [IO.Path]::Combine($t, 'pat', $l) } else { [IO.Path]::Combine($t, 'van', $l) }
         if ((Hash (Pak $l)) -ne (Hash $want)) { Fail "${msg}: $l is not the $state file" }
     }
     if ((Hash (Pak 'LEVEL_D')) -ne $script:otherD) { Fail "${msg}: a file changed by another mod was touched" }
+    if ([IO.File]::ReadAllText((Pak 'AI_NOBAYS')) -ne 'no Bays Overhaul here') { Fail "${msg}: a file only meant for Bay's Overhaul was touched" }
     Ok $msg
 }
 
@@ -64,11 +70,14 @@ try {
     Reset-Game
     New-Item -ItemType HardLink -Path ([IO.Path]::Combine($t, 'game', 'hardlink_A')) -Target (Pak 'LEVEL_A') | Out-Null
 
+    New-Item -ItemType HardLink -Path ([IO.Path]::Combine($t, 'game', 'hardlink_T')) -Target (Pak 'AI_TREE') | Out-Null
+
     if (Run @('-GameDir', $game, '-DryRun')) { Fail 'dry-run exited non-zero' }
     Expect 'vanilla' 'dry-run changes nothing'
     if (Run @('-GameDir', $game)) { Fail 'install exited non-zero' }
     Expect 'patched' 'install patches the original files and leaves foreign ones alone'
     if ((Hash ([IO.Path]::Combine($t, 'game', 'hardlink_A'))) -ne (Hash ([IO.Path]::Combine($t, 'pat', 'LEVEL_A')))) { Fail 'install replaced the file instead of editing it in place' }
+    if ((Hash ([IO.Path]::Combine($t, 'game', 'hardlink_T'))) -ne (Hash ([IO.Path]::Combine($t, 'pat', 'AI_TREE')))) { Fail 'install replaced the tree instead of writing it in place' }
     Ok 'files are edited in place (hardlinks keep working)'
     if (Run @('-GameDir', $game)) { Fail 'reinstall exited non-zero' }
     Expect 'patched' 'running it again is harmless'
@@ -86,7 +95,7 @@ try {
     Reset-Game 'old'
     New-Item -ItemType HardLink -Path ([IO.Path]::Combine($t, 'game', 'hardlink_A')) -Target (Pak 'LEVEL_A') | Out-Null
     if (Run @('-GameDir', $game, '-DryRun')) { Fail 'dry-run over an older version exited non-zero' }
-    foreach ($l in 'LEVEL_A', 'LEVEL_B', 'LEVEL_C', 'LEVEL_E') {
+    foreach ($l in $files) {
         if ((Hash (Pak $l)) -ne (Hash ([IO.Path]::Combine($t, 'old', $l)))) { Fail 'dry-run changed an older version' }
     }
     if (Run @('-GameDir', $game)) { Fail 'update exited non-zero' }

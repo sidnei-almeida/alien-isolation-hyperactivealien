@@ -10,6 +10,7 @@
 3. Checks every result with tools/validate.py.
 4. Writes patches/ (manifest.tsv, history.tsv, *.edits, *.tail) with tools/make_patches.py, keeping older versions
    recognisable (history.tsv) and restorable (their edited bytes stay in *.edits).
+5. Does the same for the Alien's AI files (ai.tsv), see tools/aifiles.py.
 
 The game files themselves are never written. Needs CATHODELIB_INFO_DAT (see tools/common.py).
 """
@@ -19,6 +20,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 from common import find_game, level_pak
+import aifiles
 
 LEVELS = ['SCI_HOSPITALUPPER', 'SCI_ANDROIDLAB', 'SCI_HUB', 'HAB_SHOPPINGCENTRE', 'TECH_HUB', 'HAB_AIRPORT']
 # Levels older versions changed and this one leaves original (Mission 8, San Cristobal: story characters and their
@@ -88,8 +90,10 @@ def main():
         if os.path.exists(os.path.join(a.out, 'manifest.tsv')):   # carry the versions being replaced
             shutil.copytree(a.out, os.path.join(work, 'previous')); keep = ['--keep', os.path.join(work, 'previous')]
         print(run(os.path.join(TOOLS, 'make_patches.py'), *keep, a.out, *pairs), end='')
+        ai = os.path.join(a.out, 'ai.tsv'); ai_rows = open(ai).read() if os.path.exists(ai) else ''
+        aifiles.build(game, a.out)
         new = manifest(os.path.join(a.out, 'manifest.tsv'))
-        print('patches unchanged' if new == rows else f'patches written to {a.out}')
+        print('patches unchanged' if new == rows and open(ai).read() == ai_rows else f'patches written to {a.out}')
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

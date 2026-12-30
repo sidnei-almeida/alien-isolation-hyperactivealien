@@ -27,9 +27,12 @@ até a torre de comunicações. O roteiro não coloca o Alien ali, então você 
 
 **O HyperActive Alien acaba com essas folgas.** Em quatro missões, o Alien entra nos dutos quando
 algo acontece na história, deixa você ouvir ele, e desce quando te percebe ou quando o timer do próprio jogo
-acaba. Antes de uma cena roteirizada, ele volta para os dutos e vai embora. É o Alien
-do próprio jogo em tudo: mesma IA, mesmos dutos, mesmos sons, mesmos timers. O mod só decide **quando** ele
-aparece.
+acaba. Antes de uma cena roteirizada, ele volta para os dutos e vai embora. É o Alien do próprio jogo: mesmos dutos,
+mesmos sons, mesmas animações.
+
+**No Pesadelo ele também fica mais ousado, em todas as missões.** Ele não fica mais nos dutos esperando você fazer
+barulho: desce para dar uma olhada, arma armadilha, dá a volta por trás e vem conferir quando te vê de relance.
+[O que muda no Pesadelo](#um-alien-mais-ousado-no-pesadelo).
 
 ```bash
 # Linux (Steam / Proton)
@@ -54,6 +57,7 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 
 - [Destaques](#destaques)
 - [Onde o Alien aparece](#onde-o-alien-aparece)
+- [Um Alien mais ousado no Pesadelo](#um-alien-mais-ousado-no-pesadelo)
 - [Regras de design](#regras-de-design)
 - [Como funciona](#como-funciona)
 - [Requisitos](#requisitos)
@@ -71,6 +75,8 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
 
 - **Acabou a tarefa tranquila.** Trechos novos com o Alien nas Missões 10, 15 e 17, um Alien bem mais ativo
   na Missão 7, e na Missão 5 ele volta mais cedo depois de levar o Dr. Kuhlman. São justamente as partes calmas da história que ele passa a visitar.
+- **Um Alien mais ousado no Pesadelo.** Ficar quieto não é mais garantia: de vez em quando ele desce de um duto perto
+  de você, espera em cima de outro, flanqueia mais e vem andando conferir o que viu de relance.
 - **Parece do jogo.** Cada Alien começa com um evento da história (a energia voltando, uma porta abrindo, a
   estação tremendo) e usa o módulo de alien de bastidor do próprio jogo, o mesmo do Alien ambiente. Você ouve ele
   nos dutos com o som de spawn original antes de qualquer coisa acontecer.
@@ -83,9 +89,9 @@ arquivo por SHA-256 antes e depois, e se desfazem com o mesmo cuidado. [Detalhes
   sair de novo. Saia da vista dele, fique quieto, e ele vai embora. Mas não por muito tempo.
 - **Nada muda na tela.** Nenhum HUD, texto, marcador ou objetivo novo. Quem assiste não percebe que o jogo tem
   mod até o Alien sair de um duto onde nunca saía.
-- **Convive com seus mods.** Altera cinco arquivos de script de fase e mais nada. O Bay's Overhaul e outros mods
-  de IA valem para esses Aliens também. Arquivos alterados por outro mod são detectados e deixados em paz.
-- **Instalação segura, desinstalação limpa.** São 33 KB de patches de bytes, conferidos por SHA-256 antes e
+- **Convive com seus mods.** Altera cinco arquivos de script de fase, a árvore de comportamento do Alien e algumas
+  configurações dele. O Bay's Overhaul vale para esses Aliens também. Arquivos alterados por outro mod são detectados e deixados em paz.
+- **Instalação segura, desinstalação limpa.** São 62 KB de patches de bytes, conferidos por SHA-256 antes e
   depois. A desinstalação devolve os arquivos originais byte por byte. Os arquivos são editados no lugar, então
   os hardlinks de gerenciadores de mods continuam funcionando.
 - **Atualiza no lugar.** Rodar o instalador de novo troca uma versão antiga do mod pela atual.
@@ -127,6 +133,28 @@ trem chegar.
 | 15 (a Anesidora) | Interior de nave, sem a rede de dutos que o Alien de bastidor precisa. A caminhada até a torre de comunicações que fecha a missão tem Alien (veja acima). |
 | Todas as outras | O jogo original já dá esse espaço ao Alien. |
 
+## Um Alien mais ousado no Pesadelo
+
+Vale em toda missão com Alien, só na dificuldade **Pesadelo** (*Nightmare*). Tudo é feito com comportamentos do próprio
+jogo, e nada disso roda enquanto a história segura o Alien nos dutos.
+
+| O que ele faz | Quando |
+|---|---|
+| **Desce para dar uma olhada** | Rondando os dutos a 5–14 m de você, às vezes ele desce por um duto ao seu lado ou atrás de você, olha em volta por alguns segundos e sobe de novo. Se te perceber enquanto está embaixo, ataca. No máximo uma vez a cada dois minutos. |
+| **Arma uma armadilha** | Em cerca de um terço das vezes em que está nos dutos, ele espera em cima de um, pelo tempo de uma estadia normal. O jogo só fazia isso depois de você espantar ele. |
+| **Vem conferir** | Quando te vê de relance a 6–16 m, ele chia, anda devagar até onde te percebeu e olha em volta. No original ele para no chiado. |
+| **Flanqueia mais** | Dá a volta pelos dutos para sair atrás de você 60% das vezes, em vez de 20%. |
+
+A armadilha e o flanco continuam sendo liberados conforme o Alien aprende com você, do jeito que o jogo faz.
+
+**Em todas as dificuldades**, onde o Alien está na configuração de *alerta* do jogo (a Missão 6 e a maioria dos trechos
+acima), ele desce sozinho depois de 60–120 s nos dutos em vez de 200–400 s, e lá em cima fica a no máximo 30 m de você
+em vez de 35 m.
+
+**Com o Bay's Overhaul, no Pesadelo**, ele procura mais perto de você: o Bay's soma 5 m à distância que ele mantém
+enquanto procura no chão, e isto volta ao valor do próprio jogo (0–21 m, depois 0–16 m em alerta). A área de busca maior
+do Bay's continua.
+
 ## Regras de design
 
 O objetivo nunca foi "mais spawns". Foi um Alien que parece ter estado ali o tempo todo. Todo ponto segue as
@@ -137,8 +165,8 @@ mesmas regras:
 2. **Ouvido antes de visto.** Ele sempre chega pelos bastidores (os dutos) com o som de spawn do próprio jogo.
    Você recebe o mesmo aviso que o jogo sempre dá.
 3. **As regras do jogo decidem quando ele desce.** Se ele te ouvir ou te perceber, ele desce. Senão, o timer de
-   alerta do próprio jogo (200–400 s, tanto no original quanto no Bay's Overhaul) traz ele para fora sozinho.
-   Nada é forçado num horário.
+   alerta do próprio jogo (60–120 s aqui, 200–400 s no original e no Bay's Overhaul) traz ele para fora sozinho. No
+   Pesadelo ele também pode descer para uma olhada rápida quando está perto. Nada é forçado num horário.
 4. **Sempre tem saída.** Antes de cenas roteirizadas ele recua pela lógica de recuo do próprio jogo, e nada
    sobrevive a uma troca de fase. Ele nunca fica no meio de uma cutscene ou de uma conversa da história, e nunca é
    mandado para onde há personagens da história por perto ou conversando. A Missão 7 é a exceção do próprio jogo:
@@ -180,8 +208,12 @@ O HyperActive Alien usa esse arquétipo de dois jeitos:
   própria (caçada, restore) cancela o que estiver pendente. Assim o fôlego nunca traz de volta um Alien que a
   história tirou, e nunca desfaz uma caçada que a história começou.
 
-As tabelas novas vão para o fim do arquivo e o cabeçalho do composite editado passa a apontar para elas. O resto
-do arquivo fica igual byte por byte: por fase, mudam 14–34 bytes e são acrescentados de 1 a 23 KB.
+**Os arquivos de IA do Alien** ficam em `DATA/BINARY_BEHAVIOR` (a árvore de comportamento) e `DATA/ALIENCONFIGS`. Os
+movimentos novos são galhos a mais na árvore, feitos só de nós que o jogo já tem, e cada um começa conferindo se a
+dificuldade é Pesadelo.
+
+Nos scripts de fase, as tabelas novas vão para o fim do arquivo e o cabeçalho do composite editado passa a apontar para elas. O resto
+desses arquivos fica igual byte por byte: por fase, mudam 14–34 bytes e são acrescentados de 1 a 23 KB.
 
 Todo resultado passa pelo `tools/validate.py`: as tabelas continuam ordenadas e sem repetição, as faixas de
 instâncias dos composites continuam contíguas, nenhum link aponta para uma entidade que não existe, e só mudam os
@@ -245,7 +277,7 @@ Com opções:
    Linux. Se o jogo não estiver lá, **abre um seletor de pasta**: a janela padrão de escolher pasta no Windows, o
    zenity ou o kdialog no Linux, ou uma pergunta no terminal. Você pode escolher a pasta do jogo ou o próprio
    `AI.exe`.
-2. **Pegam os dados do patch**, 49 KB deste repositório. Quando rodam de um clone ou de um ZIP baixado, usam a
+2. **Pegam os dados do patch**, 65 KB deste repositório. Quando rodam de um clone ou de um ZIP baixado, usam a
    pasta `patches/` que vem junto e não precisam de internet.
 3. **Conferem cada um dos seis arquivos de fase** (o `COMMANDS.PAK` de SCI_HOSPITALUPPER, SCI_ANDROIDLAB, SCI_HUB,
    HAB_SHOPPINGCENTRE, TECH_HUB e HAB_AIRPORT) por SHA-256:
@@ -257,7 +289,10 @@ Com opções:
      mais parte do mod: ali uma versão antiga só volta ao original.
    - **qualquer outra coisa** (outro mod, outra versão do jogo): **não mexem**, e mostram um aviso. As outras
      fases são instaladas mesmo assim.
-4. **Mais nada.** Nenhuma DLL, nenhum ASI loader, nenhum arquivo de configuração, nenhuma cópia de backup
+4. **Fazem o mesmo com cinco arquivos de IA**: a árvore de comportamento (`BINARY_BEHAVIOR/_DIRECTORY_CONTENTS.BML`),
+   três configurações do Alien (`ALIENCONFIGS/BACKSTAGEALERT`, `BACKSTAGEHOLD` e `BACKSTAGEHOLD_MILD`) e, só se o
+   Bay's Overhaul estiver instalado, a configuração de Pesadelo dele (`DIFFICULTYSETTINGS/IRON.BML`).
+5. **Mais nada.** Nenhuma DLL, nenhum ASI loader, nenhum arquivo novo, nenhuma cópia de backup
    largada. O próprio patch guarda os bytes originais para a desinstalação.
 
 ### Instalação manual (offline)
@@ -273,8 +308,8 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1  # Windows
 ```
 
 O formato do patch é texto simples mais bytes crus
-([documentado aqui](docs/REVERSE-ENGINEERING.pt-BR.md#formato-do-patch)), então dá para aplicar até com um editor
-hexadecimal.
+([documentado aqui](docs/REVERSE-ENGINEERING.pt-BR.md#formato-do-patch)), então dá para aplicar os das fases até com um
+editor hexadecimal.
 
 ## Jogando
 
@@ -301,7 +336,7 @@ curl -fsSL https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hype
 & ([scriptblock]::Create((irm https://raw.githubusercontent.com/sidnei-almeida/alien-isolation-hyperactivealien/main/install.ps1))) -Uninstall
 ```
 
-Os arquivos de fase voltam ao original, byte por byte, conferidos por SHA-256. O **Verificar integridade dos
+Os arquivos voltam ao original (o de Pesadelo do Bay's Overhaul volta ao do Bay's), byte por byte, conferidos por SHA-256. O **Verificar integridade dos
 arquivos** da Steam também remove o mod. Lembre que ele também desfaz todos os outros mods que alteraram
 arquivos do jogo.
 
@@ -311,7 +346,9 @@ arquivos do jogo.
 |---|---|
 | *Alien: Isolation was not found in your Steam libraries* | Escolha a pasta no seletor, ou use `--game-dir` / `-GameDir`. |
 | *Alien: Isolation is running* | Feche o jogo (no Linux, espere o Proton encerrar) e rode de novo. |
-| *this COMMANDS.PAK is not the one HyperActive Alien was made for* | Outro mod alterou o script daquela fase, ou os arquivos do jogo são diferentes dos da Steam. Remova o outro mod ou verifique os arquivos do jogo, depois instale de novo. As outras fases funcionam de qualquer jeito. |
+| *this COMMANDS.PAK* (ou *.BML*) *is not the one HyperActive Alien was made for* | Outro mod alterou aquele arquivo, ou os arquivos do jogo são diferentes dos da Steam. Remova o outro mod ou verifique os arquivos do jogo, depois instale de novo. O resto funciona de qualquer jeito. |
+| *IRON: not needed without Bay's Overhaul* | Não há nada errado: esse arquivo é só uma correção para o Bay's. |
+| Você instalou ou atualizou o Bay's Overhaul depois deste mod | Os arquivos dele substituíram alguns destes. Rode o instalador de novo. |
 | *patch failed, original restored* / acesso negado (Windows) | O arquivo não pôde ser gravado. Rode o PowerShell como administrador se o jogo estiver em `Arquivos de Programas`. |
 | O Alien nunca aparece | Rode com `--status` / `-Status` e confira se as cinco fases dizem *installed* (o SCI_HUB diz *original*: a Missão 8 não faz mais parte do mod). O trecho começa no momento da história dele, e um save no meio do trecho pode pular ele. |
 | O jogo atualizou ou a Steam verificou os arquivos | O mod saiu junto. Rode o instalador de novo. |
@@ -320,8 +357,11 @@ arquivos do jogo.
 
 ## Compatibilidade
 
-- **Bay's Overhaul:** compatível, e a combinação recomendada. O Bay's muda *como* o Alien se comporta (as
-  configs de IA dele) e o HyperActive muda *onde e quando* ele aparece, então os dois somam.
+- **Bay's Overhaul:** compatível, e a combinação recomendada. O Bay's ajusta os números do Alien; o
+  HyperActive muda *onde e quando* ele aparece e acrescenta movimentos no Pesadelo. Os dois dividem quatro arquivos de
+  configuração, e as mudanças neles estão listadas [acima](#um-alien-mais-ousado-no-pesadelo).
+- **Mods que substituem a árvore de comportamento do Alien** (`BINARY_BEHAVIOR/_DIRECTORY_CONTENTS.BML`, como o Real
+  Xeno) conflitam com os movimentos do Pesadelo. O instalador detecta e deixa esse arquivo em paz; o resto instala.
 - **Mods que substituem o `COMMANDS.PAK`** de SCI_ANDROIDLAB, SCI_HUB, HAB_SHOPPINGCENTRE, TECH_HUB ou
   HAB_AIRPORT (por exemplo, outros mods de spawn do Alien) conflitam naquela fase. O instalador detecta e pula
   aquela fase.
@@ -332,7 +372,9 @@ arquivos do jogo.
 - **Gerenciadores de mods (Vortex e outros):** esses scripts de fase não fazem parte da maioria dos mods, e os
   arquivos são editados no lugar, então as instalações por hardlink que já existem ficam intactas. Se um
   gerenciador depois instalar uma cópia própria de um desses arquivos, rode o instalador de novo.
-- **Dificuldade e DLC:** todas as dificuldades. As missões de DLC não são alteradas.
+- **Dificuldade e DLC:** as mudanças de missão valem em todas as dificuldades, os movimentos novos no Pesadelo. As fases
+  de DLC não são alteradas, mas usam os mesmos arquivos de IA, então as mudanças do Alien devem valer lá também (não
+  testado).
 
 ## Compilando a partir do código
 
@@ -352,10 +394,12 @@ O `COMMANDS.PAK` guarda só hashes de 4 bytes, não nomes. Os nomes vêm do `Res
 
 | Caminho | O que é |
 |---|---|
-| `patches/` | O que os instaladores aplicam: `manifest.tsv` (tamanho e SHA-256 de cada arquivo antes e depois), `<FASE>.edits`, `<FASE>.tail`, e `history.tsv` (versões antigas que eles atualizam) |
+| `patches/` | O que os instaladores aplicam: `manifest.tsv` (tamanho e SHA-256 de cada arquivo antes e depois), `<FASE>.edits`, `<FASE>.tail`, e `history.tsv` (versões antigas que eles atualizam). O `ai.tsv` e seus `.edits`, `.moves` e `.delta.gz` são os arquivos de IA |
 | `tools/hyperactive.py` | O plano: qual Alien vai onde, quais eventos da história fazem ele espreitar, caçar e ir embora, e o fôlego de cada um |
 | `tools/m09.py` | Missão 5: a configuração do Alien depois do Kuhlman |
 | `tools/m11.py` | Os cinco redirecionamentos de link da Missão 7 |
+| `tools/behaviour.py`, `tools/aifiles.py` | Os movimentos do Pesadelo, e todas as mudanças de IA com os patches delas |
+| `tools/bmlfile.py` | Leitor e gravador de BML (XML binário) |
 | `tools/pakedit.py` | Adiciona entidades, parâmetros e links a um composite acrescentando tabelas |
 | `tools/pak2.py`, `tools/sg.py` | Leitor de `COMMANDS.PAK`, hash ShortGuid |
 | `tools/validate.py` | Verificações estruturais num arquivo alterado |
@@ -375,6 +419,8 @@ O `COMMANDS.PAK` guarda só hashes de 4 bytes, não nomes. Os nomes vêm do `Res
   cima do qual este mod foi feito.
 - [**Prepare to die all time**](https://www.nexusmods.com/alienisolation/mods/30): a ideia que começou tudo, de
   que o Alien deveria aparecer onde o jogo te deixa relaxar.
+- **Real Xeno**, de Elusive62: as ideias da descida, da armadilha, do flanco e da aproximação lenta. Aqui é uma
+  implementação separada, sem nenhum arquivo dele.
 - Mods irmãos: [CameraAlien](https://github.com/sidnei-almeida/alien-isolation-cameraalien) (câmera no controle)
   e [VozAlien](https://github.com/sidnei-almeida/alien-isolation-vozalien) (o Alien ouve o seu microfone).
 
@@ -382,8 +428,8 @@ O `COMMANDS.PAK` guarda só hashes de 4 bytes, não nomes. Os nomes vêm do `Res
 
 O HyperActive Alien é uma modificação não oficial feita por fã. Não é afiliado nem endossado pela SEGA, Creative
 Assembly ou 20th Century Studios. Alien: Isolation e todas as marcas relacionadas pertencem aos seus donos.
-Nenhum arquivo do jogo é distribuído: os patches são 49 KB de edições em cinco scripts de fase, aplicadas na sua
-própria cópia.
+Nenhum arquivo do jogo é distribuído: os patches são 65 KB de edições em scripts de fase e arquivos de IA, aplicadas na
+sua própria cópia.
 
 ## Licença
 
